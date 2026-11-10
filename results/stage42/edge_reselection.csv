@@ -1,0 +1,10 @@
+pde,arm,stage40_lr,new_lr,changed,still_on_edge
+allen_cahn,P3_paper_soap_moq,0.0001,0.0001,False,False
+allen_cahn,adam,0.0001,1e-05,True,True
+allen_cahn,vyas_soap_moq,0.01,0.01,False,False
+burgers,P1_paper_velocity_only,0.01,0.01,False,False
+helmholtz,P0_paper_soap,0.0001,3e-05,True,False
+helmholtz,P1_paper_velocity_only,0.0001,1e-05,True,True
+helmholtz,P2_paper_extrap_only,0.0001,3e-05,True,False
+helmholtz,P3_paper_soap_moq,0.0001,1e-05,True,True
+poisson,adam,0.0001,0.0001,False,False

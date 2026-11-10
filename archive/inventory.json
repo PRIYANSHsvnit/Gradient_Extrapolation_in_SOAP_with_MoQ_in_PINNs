@@ -1,0 +1,91 @@
+[
+  {
+    "stage": 39,
+    "source": "stage39/kaggle_results/results.jsonl",
+    "rows": 640,
+    "phases": {
+      "S_smoke": 40,
+      "A_pilot": 200,
+      "B_main": 400
+    },
+    "uncompressed_sha256": "eb23153c0a7e2d03739323545a9155e74be4a3550a4abd4aea953cbb42f86edf"
+  },
+  {
+    "stage": 40,
+    "source": "stage40/kaggle_results_40/results.jsonl",
+    "rows": 735,
+    "phases": {
+      "S_smoke": 35,
+      "T_tune": 350,
+      "V_confirm": 350
+    },
+    "uncompressed_sha256": "9d6b4c31b577f8515d0186fa97b6c52f66f935a1776cfc70182aad180b6d6b31"
+  },
+  {
+    "stage": 41,
+    "source": "stage40/kaggle_results_41/results.jsonl",
+    "rows": 445,
+    "phases": {
+      "S_smoke": 25,
+      "L_long": 60,
+      "K_noise": 240,
+      "M_dose": 120
+    },
+    "uncompressed_sha256": "a3339079eb583cf25581e8194cdaede16036b36c528e3c58d5b6a921f46de4c9"
+  },
+  {
+    "stage": 42,
+    "source": "stage42/kaggle_results/results.jsonl",
+    "rows": 761,
+    "phases": {
+      "S_smoke": 35,
+      "E_edge_tune": 36,
+      "E_edge_confirm": 50,
+      "D_mu_lr": 640
+    },
+    "uncompressed_sha256": "e164337265a4d4ae55a77aa4a66b17b3cb819dc19f6b2f873fb39c196ba76d4b"
+  },
+  {
+    "stage": 43,
+    "source": "stage43/kaggle_results/results.jsonl",
+    "rows": 235,
+    "phases": {
+      "S_smoke": 15,
+      "A_step_matched": 100,
+      "B_damping": 120
+    },
+    "uncompressed_sha256": "9640272ce110f9fdaed4cce996d76a0bbd0a8363b8dae24776ea97561255cfd0"
+  },
+  {
+    "stage": 44,
+    "source": "stage44/kaggle_results/results.jsonl",
+    "rows": 112,
+    "phases": {
+      "S_smoke": 25,
+      "M_main": 87
+    },
+    "uncompressed_sha256": "854bc9dafc04d6eca72db93463b8c4d2b114d84382ee993584d0bb2277dbb318"
+  },
+  {
+    "stage": 45,
+    "source": "stage45/kaggle_results/results.jsonl",
+    "rows": 83,
+    "phases": {
+      "S_smoke": 15,
+      "M_main": 66,
+      "R_replay": 2
+    },
+    "uncompressed_sha256": "79e2157c903dfd1a9dc1a2f30c1d8cf57a7edf32cace308fda322c9cd42bf814"
+  },
+  {
+    "stage": 46,
+    "source": "stage46/kaggle_results/results.jsonl",
+    "rows": 106,
+    "phases": {
+      "S_smoke": 15,
+      "M_main": 90,
+      "R_replay": 1
+    },
+    "uncompressed_sha256": "357bb7cb3335bd5d96b8956710bc5d338db301eb923d83415309443842e9f9df"
+  }
+]

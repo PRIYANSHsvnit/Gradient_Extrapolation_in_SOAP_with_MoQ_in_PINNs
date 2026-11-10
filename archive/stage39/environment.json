@@ -1,0 +1,5 @@
+{
+  "burgers_sha": "f4d11e6798b8d29b6829984952b04adcc470d9bf70dd7e56c7985cd8e316c4bf",
+  "ac_sha": "ce640f188e334520f636d3d650cae6056a92a486546d40889bff93610bdbfa71",
+  "torch": "2.11.0+cu130"
+}

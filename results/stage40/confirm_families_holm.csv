@@ -1,0 +1,46 @@
+family,pde,treatment,baseline,n,wins,geo_ratio,p_wilcoxon,p_t_log,p_holm,verdict
+F1_paper_claim_P3_vs_P0,poisson,P3_paper_soap_moq,P0_paper_soap,10,10,0.03933040446048314,0.001953125,1.237865956035113e-09,0.009765625,treatment better
+F1_paper_claim_P3_vs_P0,burgers,P3_paper_soap_moq,P0_paper_soap,10,5,1.033233011558509,0.921875,0.6655800056919235,0.921875,n.s.
+F1_paper_claim_P3_vs_P0,kovasznay,P3_paper_soap_moq,P0_paper_soap,10,3,3.0099779400136994,0.064453125,0.043715909410097335,0.193359375,n.s.
+F1_paper_claim_P3_vs_P0,allen_cahn,P3_paper_soap_moq,P0_paper_soap,10,2,1.0585842610820546,0.083984375,0.18736482105224572,0.193359375,n.s.
+F1_paper_claim_P3_vs_P0,helmholtz,P3_paper_soap_moq,P0_paper_soap,10,0,1.0858389316141408,0.001953125,2.3830993711128124e-05,0.009765625,baseline better
+F2_velocity_P1_vs_P0,poisson,P1_paper_velocity_only,P0_paper_soap,10,10,0.12103934176401482,0.001953125,3.267656425354502e-09,0.009765625,treatment better
+F2_velocity_P1_vs_P0,burgers,P1_paper_velocity_only,P0_paper_soap,10,3,7.442008139855533,0.02734375,0.005933149563396629,0.08203125,n.s.
+F2_velocity_P1_vs_P0,kovasznay,P1_paper_velocity_only,P0_paper_soap,10,4,2.389690017001906,0.130859375,0.10181289064952193,0.2109375,n.s.
+F2_velocity_P1_vs_P0,allen_cahn,P1_paper_velocity_only,P0_paper_soap,10,8,0.9954937075243757,0.10546875,0.41532745386506237,0.2109375,n.s.
+F2_velocity_P1_vs_P0,helmholtz,P1_paper_velocity_only,P0_paper_soap,10,0,1.090934172918313,0.001953125,4.0176218039422295e-05,0.009765625,baseline better
+F3_extrap_P2_vs_P0,poisson,P2_paper_extrap_only,P0_paper_soap,10,0,1.3878442670649038,0.001953125,0.0003285242873137769,0.009765625,baseline better
+F3_extrap_P2_vs_P0,burgers,P2_paper_extrap_only,P0_paper_soap,10,1,2.0496758985991472,0.013671875,0.13681528546123567,0.0546875,n.s.
+F3_extrap_P2_vs_P0,kovasznay,P2_paper_extrap_only,P0_paper_soap,10,6,0.726949828945292,0.375,0.23542193873792577,1.0,n.s.
+F3_extrap_P2_vs_P0,allen_cahn,P2_paper_extrap_only,P0_paper_soap,10,5,1.2594152961021148,0.6953125,0.35525997583389757,1.0,n.s.
+F3_extrap_P2_vs_P0,helmholtz,P2_paper_extrap_only,P0_paper_soap,10,6,0.9996440368474164,0.375,0.18795872280987586,1.0,n.s.
+F4_extrap_given_velocity_P3_vs_P1,poisson,P3_paper_soap_moq,P1_paper_velocity_only,10,10,0.32493901476400894,0.001953125,9.977674325930922e-05,0.009765625,treatment better
+F4_extrap_given_velocity_P3_vs_P1,burgers,P3_paper_soap_moq,P1_paper_velocity_only,10,7,0.1388379308570021,0.02734375,0.00555151344335143,0.08203125,n.s.
+F4_extrap_given_velocity_P3_vs_P1,kovasznay,P3_paper_soap_moq,P1_paper_velocity_only,10,5,1.2595683618371571,0.921875,0.7330894551931606,0.921875,n.s.
+F4_extrap_given_velocity_P3_vs_P1,allen_cahn,P3_paper_soap_moq,P1_paper_velocity_only,10,1,1.0633761450030401,0.02734375,0.11747258782203282,0.08203125,n.s.
+F4_extrap_given_velocity_P3_vs_P1,helmholtz,P3_paper_soap_moq,P1_paper_velocity_only,10,10,0.9953294695219398,0.001953125,0.01192088506812393,0.009765625,treatment better
+F6_vyas_soap_vs_adam,poisson,vyas_soap,adam,10,10,0.14820693915388217,0.001953125,2.153415267402091e-07,0.009765625,treatment better
+F6_vyas_soap_vs_adam,burgers,vyas_soap,adam,10,10,0.09124120335616343,0.001953125,1.2086269987046262e-05,0.009765625,treatment better
+F6_vyas_soap_vs_adam,kovasznay,vyas_soap,adam,10,10,0.0460700032614703,0.001953125,1.632571345226643e-11,0.009765625,treatment better
+F6_vyas_soap_vs_adam,allen_cahn,vyas_soap,adam,10,10,0.14116773905297575,0.001953125,5.974710499603248e-12,0.009765625,treatment better
+F6_vyas_soap_vs_adam,helmholtz,vyas_soap,adam,10,10,0.11350751472796702,0.001953125,1.9707194417196453e-06,0.009765625,treatment better
+F7_vyas_moq_vs_vyas,poisson,vyas_soap_moq,vyas_soap,10,5,0.9942676909454367,1.0,0.968089395455807,1.0,n.s.
+F7_vyas_moq_vs_vyas,burgers,vyas_soap_moq,vyas_soap,10,6,0.6791344700309452,0.431640625,0.2751578606666253,0.86328125,n.s.
+F7_vyas_moq_vs_vyas,kovasznay,vyas_soap_moq,vyas_soap,10,9,0.7525959850703839,0.013671875,0.026365935461512446,0.0546875,n.s.
+F7_vyas_moq_vs_vyas,allen_cahn,vyas_soap_moq,vyas_soap,10,0,1.8842856228970637,0.001953125,0.0009001249862082887,0.009765625,baseline better
+F7_vyas_moq_vs_vyas,helmholtz,vyas_soap_moq,vyas_soap,10,8,0.7747551584129255,0.013671875,0.006959658940753261,0.0546875,n.s.
+F8_P3_vs_vyas_soap,poisson,P3_paper_soap_moq,vyas_soap,10,0,24.369487511534498,0.001953125,1.6446792633862622e-08,0.009765625,baseline better
+F8_P3_vs_vyas_soap,burgers,P3_paper_soap_moq,vyas_soap,10,0,19.568180679502376,0.001953125,7.772467085770297e-06,0.009765625,baseline better
+F8_P3_vs_vyas_soap,kovasznay,P3_paper_soap_moq,vyas_soap,10,0,611.8846227905419,0.001953125,3.357848963341436e-07,0.009765625,baseline better
+F8_P3_vs_vyas_soap,allen_cahn,P3_paper_soap_moq,vyas_soap,10,0,7.644005696135086,0.001953125,2.4840445659559726e-10,0.009765625,baseline better
+F8_P3_vs_vyas_soap,helmholtz,P3_paper_soap_moq,vyas_soap,10,0,135.10117598065065,0.001953125,2.974747216346333e-15,0.009765625,baseline better
+F9_P3_vs_adam,poisson,P3_paper_soap_moq,adam,10,0,3.611727152833285,0.001953125,1.401277557828158e-06,0.009765625,baseline better
+F9_P3_vs_adam,burgers,P3_paper_soap_moq,adam,10,1,1.785424352688625,0.009765625,0.0059409014768155586,0.009765625,baseline better
+F9_P3_vs_adam,kovasznay,P3_paper_soap_moq,adam,10,0,28.189526567603775,0.001953125,0.00011772541650686093,0.009765625,baseline better
+F9_P3_vs_adam,allen_cahn,P3_paper_soap_moq,adam,10,1,1.0790870014314582,0.00390625,0.07278698273196857,0.009765625,baseline better
+F9_P3_vs_adam,helmholtz,P3_paper_soap_moq,adam,10,0,15.334998722389372,0.001953125,6.426545407170167e-07,0.009765625,baseline better
+F10_P0_vs_adam,poisson,P0_paper_soap,adam,10,0,91.83040963797197,0.001953125,5.02509443721744e-12,0.009765625,baseline better
+F10_P0_vs_adam,burgers,P0_paper_soap,adam,10,2,1.7279977824126285,0.009765625,0.005656219236385686,0.009765625,baseline better
+F10_P0_vs_adam,kovasznay,P0_paper_soap,adam,10,0,9.365359856250466,0.001953125,2.7751607122795013e-06,0.009765625,baseline better
+F10_P0_vs_adam,allen_cahn,P0_paper_soap,adam,10,0,1.0193680759323271,0.001953125,0.0002151439496775096,0.009765625,baseline better
+F10_P0_vs_adam,helmholtz,P0_paper_soap,adam,10,0,14.122719563566672,0.001953125,6.746711170967013e-07,0.009765625,baseline better

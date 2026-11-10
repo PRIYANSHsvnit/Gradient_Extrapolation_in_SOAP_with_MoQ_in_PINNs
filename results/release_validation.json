@@ -1,0 +1,31 @@
+{
+  "analyses_reproduced": [
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "matching_numerical_tables": 38,
+  "research_tests_passed": 7,
+  "cpu_smoke_runs_passed": 3,
+  "figures_regenerated": 10,
+  "reference_data_hashes_verified": true,
+  "portable_training_and_resume_checked": true,
+  "benchmark_retrained": false,
+  "law": {
+    "n": 105,
+    "slope": 1.0138151821618382,
+    "nominal_95_ci": [
+      0.9954288020855778,
+      1.0322015622380984
+    ],
+    "r_squared": 0.9912584814416953,
+    "ratio_min": 0.8854400539276139,
+    "ratio_max": 1.1423371690968849,
+    "note": "Nominal regression interval; shared PDEs and seeds are not independent."
+  }
+}

@@ -1,0 +1,4006 @@
+{
+  "runs": [
+    {
+      "key": "B_main|poisson|adam|s100|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "adam",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap|s100|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap_moq|s100|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap_moq",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|P0_paper_soap|s100|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0_paper_soap",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P0b_paper_soap_lr_matched|s100|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P1_paper_velocity_only|s100|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P1_paper_velocity_only",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P2_paper_extrap_only|s100|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P2_paper_extrap_only",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P3_paper_soap_moq|s100|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P3_paper_soap_moq",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|adam|s100|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "adam",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap|s100|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap_moq|s100|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap_moq",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|P0_paper_soap|s100|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0_paper_soap",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P0b_paper_soap_lr_matched|s100|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P1_paper_velocity_only|s100|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P1_paper_velocity_only",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P2_paper_extrap_only|s100|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P2_paper_extrap_only",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P3_paper_soap_moq|s100|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P3_paper_soap_moq",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|adam|s100|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "adam",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap|s100|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap_moq|s100|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap_moq",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|P0_paper_soap|s100|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0_paper_soap",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P0b_paper_soap_lr_matched|s100|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P1_paper_velocity_only|s100|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P1_paper_velocity_only",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P2_paper_extrap_only|s100|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P2_paper_extrap_only",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P3_paper_soap_moq|s100|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P3_paper_soap_moq",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|adam|s100|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "adam",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap|s100|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap_moq|s100|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap_moq",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|P0_paper_soap|s100|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0_paper_soap",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P0b_paper_soap_lr_matched|s100|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P1_paper_velocity_only|s100|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P1_paper_velocity_only",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P2_paper_extrap_only|s100|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P2_paper_extrap_only",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P3_paper_soap_moq|s100|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P3_paper_soap_moq",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|adam|s100|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "adam",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap|s100|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap_moq|s100|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap_moq",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|P0_paper_soap|s100|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0_paper_soap",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P0b_paper_soap_lr_matched|s100|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P1_paper_velocity_only|s100|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P1_paper_velocity_only",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P2_paper_extrap_only|s100|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P2_paper_extrap_only",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P3_paper_soap_moq|s100|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P3_paper_soap_moq",
+      "seed": 100,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|adam|s101|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "adam",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap|s101|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap_moq|s101|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap_moq",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|P0_paper_soap|s101|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0_paper_soap",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P0b_paper_soap_lr_matched|s101|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P1_paper_velocity_only|s101|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P1_paper_velocity_only",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P2_paper_extrap_only|s101|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P2_paper_extrap_only",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P3_paper_soap_moq|s101|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P3_paper_soap_moq",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|adam|s101|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "adam",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap|s101|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap_moq|s101|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap_moq",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|P0_paper_soap|s101|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0_paper_soap",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P0b_paper_soap_lr_matched|s101|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P1_paper_velocity_only|s101|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P1_paper_velocity_only",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P2_paper_extrap_only|s101|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P2_paper_extrap_only",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P3_paper_soap_moq|s101|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P3_paper_soap_moq",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|adam|s101|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "adam",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap|s101|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap_moq|s101|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap_moq",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|P0_paper_soap|s101|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0_paper_soap",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P0b_paper_soap_lr_matched|s101|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P1_paper_velocity_only|s101|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P1_paper_velocity_only",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P2_paper_extrap_only|s101|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P2_paper_extrap_only",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P3_paper_soap_moq|s101|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P3_paper_soap_moq",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|adam|s101|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "adam",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap|s101|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap_moq|s101|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap_moq",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|P0_paper_soap|s101|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0_paper_soap",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P0b_paper_soap_lr_matched|s101|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P1_paper_velocity_only|s101|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P1_paper_velocity_only",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P2_paper_extrap_only|s101|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P2_paper_extrap_only",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P3_paper_soap_moq|s101|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P3_paper_soap_moq",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|adam|s101|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "adam",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap|s101|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap_moq|s101|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap_moq",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|P0_paper_soap|s101|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0_paper_soap",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P0b_paper_soap_lr_matched|s101|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P1_paper_velocity_only|s101|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P1_paper_velocity_only",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P2_paper_extrap_only|s101|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P2_paper_extrap_only",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P3_paper_soap_moq|s101|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P3_paper_soap_moq",
+      "seed": 101,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|adam|s102|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "adam",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap|s102|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap_moq|s102|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap_moq",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|P0_paper_soap|s102|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0_paper_soap",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P0b_paper_soap_lr_matched|s102|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P1_paper_velocity_only|s102|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P1_paper_velocity_only",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P2_paper_extrap_only|s102|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P2_paper_extrap_only",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P3_paper_soap_moq|s102|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P3_paper_soap_moq",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|adam|s102|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "adam",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap|s102|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap_moq|s102|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap_moq",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|P0_paper_soap|s102|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0_paper_soap",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P0b_paper_soap_lr_matched|s102|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P1_paper_velocity_only|s102|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P1_paper_velocity_only",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P2_paper_extrap_only|s102|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P2_paper_extrap_only",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P3_paper_soap_moq|s102|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P3_paper_soap_moq",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|adam|s102|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "adam",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap|s102|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap_moq|s102|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap_moq",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|P0_paper_soap|s102|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0_paper_soap",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P0b_paper_soap_lr_matched|s102|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P1_paper_velocity_only|s102|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P1_paper_velocity_only",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P2_paper_extrap_only|s102|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P2_paper_extrap_only",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P3_paper_soap_moq|s102|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P3_paper_soap_moq",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|adam|s102|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "adam",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap|s102|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap_moq|s102|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap_moq",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|P0_paper_soap|s102|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0_paper_soap",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P0b_paper_soap_lr_matched|s102|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P1_paper_velocity_only|s102|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P1_paper_velocity_only",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P2_paper_extrap_only|s102|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P2_paper_extrap_only",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P3_paper_soap_moq|s102|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P3_paper_soap_moq",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|adam|s102|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "adam",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap|s102|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap_moq|s102|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap_moq",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|P0_paper_soap|s102|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0_paper_soap",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P0b_paper_soap_lr_matched|s102|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P1_paper_velocity_only|s102|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P1_paper_velocity_only",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P2_paper_extrap_only|s102|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P2_paper_extrap_only",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P3_paper_soap_moq|s102|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P3_paper_soap_moq",
+      "seed": 102,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|adam|s103|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "adam",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap|s103|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap_moq|s103|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap_moq",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|P0_paper_soap|s103|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0_paper_soap",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P0b_paper_soap_lr_matched|s103|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P1_paper_velocity_only|s103|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P1_paper_velocity_only",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P2_paper_extrap_only|s103|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P2_paper_extrap_only",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P3_paper_soap_moq|s103|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P3_paper_soap_moq",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|adam|s103|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "adam",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap|s103|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap_moq|s103|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap_moq",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|P0_paper_soap|s103|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0_paper_soap",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P0b_paper_soap_lr_matched|s103|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P1_paper_velocity_only|s103|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P1_paper_velocity_only",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P2_paper_extrap_only|s103|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P2_paper_extrap_only",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P3_paper_soap_moq|s103|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P3_paper_soap_moq",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|adam|s103|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "adam",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap|s103|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap_moq|s103|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap_moq",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|P0_paper_soap|s103|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0_paper_soap",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P0b_paper_soap_lr_matched|s103|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P1_paper_velocity_only|s103|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P1_paper_velocity_only",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P2_paper_extrap_only|s103|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P2_paper_extrap_only",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P3_paper_soap_moq|s103|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P3_paper_soap_moq",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|adam|s103|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "adam",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap|s103|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap_moq|s103|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap_moq",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|P0_paper_soap|s103|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0_paper_soap",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P0b_paper_soap_lr_matched|s103|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P1_paper_velocity_only|s103|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P1_paper_velocity_only",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P2_paper_extrap_only|s103|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P2_paper_extrap_only",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P3_paper_soap_moq|s103|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P3_paper_soap_moq",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|adam|s103|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "adam",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap|s103|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap_moq|s103|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap_moq",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|P0_paper_soap|s103|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0_paper_soap",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P0b_paper_soap_lr_matched|s103|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P1_paper_velocity_only|s103|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P1_paper_velocity_only",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P2_paper_extrap_only|s103|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P2_paper_extrap_only",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P3_paper_soap_moq|s103|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P3_paper_soap_moq",
+      "seed": 103,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|adam|s104|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "adam",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap|s104|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap_moq|s104|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap_moq",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|P0_paper_soap|s104|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0_paper_soap",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P0b_paper_soap_lr_matched|s104|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P1_paper_velocity_only|s104|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P1_paper_velocity_only",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P2_paper_extrap_only|s104|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P2_paper_extrap_only",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P3_paper_soap_moq|s104|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P3_paper_soap_moq",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|adam|s104|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "adam",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap|s104|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap_moq|s104|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap_moq",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|P0_paper_soap|s104|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0_paper_soap",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P0b_paper_soap_lr_matched|s104|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P1_paper_velocity_only|s104|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P1_paper_velocity_only",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P2_paper_extrap_only|s104|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P2_paper_extrap_only",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P3_paper_soap_moq|s104|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P3_paper_soap_moq",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|adam|s104|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "adam",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap|s104|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap_moq|s104|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap_moq",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|P0_paper_soap|s104|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0_paper_soap",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P0b_paper_soap_lr_matched|s104|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P1_paper_velocity_only|s104|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P1_paper_velocity_only",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P2_paper_extrap_only|s104|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P2_paper_extrap_only",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P3_paper_soap_moq|s104|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P3_paper_soap_moq",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|adam|s104|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "adam",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap|s104|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap_moq|s104|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap_moq",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|P0_paper_soap|s104|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0_paper_soap",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P0b_paper_soap_lr_matched|s104|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P1_paper_velocity_only|s104|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P1_paper_velocity_only",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P2_paper_extrap_only|s104|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P2_paper_extrap_only",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P3_paper_soap_moq|s104|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P3_paper_soap_moq",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|adam|s104|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "adam",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap|s104|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap_moq|s104|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap_moq",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|P0_paper_soap|s104|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0_paper_soap",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P0b_paper_soap_lr_matched|s104|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P1_paper_velocity_only|s104|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P1_paper_velocity_only",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P2_paper_extrap_only|s104|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P2_paper_extrap_only",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P3_paper_soap_moq|s104|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P3_paper_soap_moq",
+      "seed": 104,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|adam|s105|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "adam",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap|s105|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap_moq|s105|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap_moq",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|P0_paper_soap|s105|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0_paper_soap",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P0b_paper_soap_lr_matched|s105|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P1_paper_velocity_only|s105|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P1_paper_velocity_only",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P2_paper_extrap_only|s105|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P2_paper_extrap_only",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P3_paper_soap_moq|s105|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P3_paper_soap_moq",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|adam|s105|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "adam",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap|s105|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap_moq|s105|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap_moq",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|P0_paper_soap|s105|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0_paper_soap",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P0b_paper_soap_lr_matched|s105|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P1_paper_velocity_only|s105|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P1_paper_velocity_only",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P2_paper_extrap_only|s105|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P2_paper_extrap_only",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P3_paper_soap_moq|s105|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P3_paper_soap_moq",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|adam|s105|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "adam",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap|s105|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap_moq|s105|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap_moq",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|P0_paper_soap|s105|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0_paper_soap",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P0b_paper_soap_lr_matched|s105|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P1_paper_velocity_only|s105|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P1_paper_velocity_only",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P2_paper_extrap_only|s105|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P2_paper_extrap_only",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P3_paper_soap_moq|s105|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P3_paper_soap_moq",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|adam|s105|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "adam",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap|s105|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap_moq|s105|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap_moq",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|P0_paper_soap|s105|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0_paper_soap",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P0b_paper_soap_lr_matched|s105|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P1_paper_velocity_only|s105|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P1_paper_velocity_only",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P2_paper_extrap_only|s105|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P2_paper_extrap_only",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P3_paper_soap_moq|s105|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P3_paper_soap_moq",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|adam|s105|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "adam",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap|s105|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap_moq|s105|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap_moq",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|P0_paper_soap|s105|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0_paper_soap",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P0b_paper_soap_lr_matched|s105|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P1_paper_velocity_only|s105|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P1_paper_velocity_only",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P2_paper_extrap_only|s105|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P2_paper_extrap_only",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P3_paper_soap_moq|s105|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P3_paper_soap_moq",
+      "seed": 105,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|adam|s106|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "adam",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap|s106|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap_moq|s106|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap_moq",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|P0_paper_soap|s106|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0_paper_soap",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P0b_paper_soap_lr_matched|s106|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P1_paper_velocity_only|s106|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P1_paper_velocity_only",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P2_paper_extrap_only|s106|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P2_paper_extrap_only",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P3_paper_soap_moq|s106|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P3_paper_soap_moq",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|adam|s106|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "adam",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap|s106|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap_moq|s106|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap_moq",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|P0_paper_soap|s106|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0_paper_soap",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P0b_paper_soap_lr_matched|s106|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P1_paper_velocity_only|s106|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P1_paper_velocity_only",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P2_paper_extrap_only|s106|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P2_paper_extrap_only",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P3_paper_soap_moq|s106|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P3_paper_soap_moq",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|adam|s106|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "adam",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap|s106|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap_moq|s106|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap_moq",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|P0_paper_soap|s106|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0_paper_soap",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P0b_paper_soap_lr_matched|s106|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P1_paper_velocity_only|s106|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P1_paper_velocity_only",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P2_paper_extrap_only|s106|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P2_paper_extrap_only",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P3_paper_soap_moq|s106|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P3_paper_soap_moq",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|adam|s106|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "adam",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap|s106|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap_moq|s106|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap_moq",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|P0_paper_soap|s106|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0_paper_soap",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P0b_paper_soap_lr_matched|s106|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P1_paper_velocity_only|s106|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P1_paper_velocity_only",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P2_paper_extrap_only|s106|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P2_paper_extrap_only",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P3_paper_soap_moq|s106|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P3_paper_soap_moq",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|adam|s106|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "adam",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap|s106|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap_moq|s106|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap_moq",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|P0_paper_soap|s106|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0_paper_soap",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P0b_paper_soap_lr_matched|s106|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P1_paper_velocity_only|s106|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P1_paper_velocity_only",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P2_paper_extrap_only|s106|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P2_paper_extrap_only",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P3_paper_soap_moq|s106|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P3_paper_soap_moq",
+      "seed": 106,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|adam|s107|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "adam",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap|s107|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap_moq|s107|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap_moq",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|P0_paper_soap|s107|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0_paper_soap",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P0b_paper_soap_lr_matched|s107|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P1_paper_velocity_only|s107|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P1_paper_velocity_only",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P2_paper_extrap_only|s107|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P2_paper_extrap_only",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P3_paper_soap_moq|s107|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P3_paper_soap_moq",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|adam|s107|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "adam",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap|s107|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap_moq|s107|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap_moq",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|P0_paper_soap|s107|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0_paper_soap",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P0b_paper_soap_lr_matched|s107|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P1_paper_velocity_only|s107|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P1_paper_velocity_only",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P2_paper_extrap_only|s107|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P2_paper_extrap_only",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P3_paper_soap_moq|s107|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P3_paper_soap_moq",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|adam|s107|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "adam",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap|s107|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap_moq|s107|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap_moq",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|P0_paper_soap|s107|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0_paper_soap",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P0b_paper_soap_lr_matched|s107|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P1_paper_velocity_only|s107|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P1_paper_velocity_only",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P2_paper_extrap_only|s107|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P2_paper_extrap_only",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P3_paper_soap_moq|s107|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P3_paper_soap_moq",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|adam|s107|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "adam",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap|s107|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap_moq|s107|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap_moq",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|P0_paper_soap|s107|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0_paper_soap",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P0b_paper_soap_lr_matched|s107|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P1_paper_velocity_only|s107|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P1_paper_velocity_only",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P2_paper_extrap_only|s107|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P2_paper_extrap_only",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P3_paper_soap_moq|s107|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P3_paper_soap_moq",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|adam|s107|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "adam",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap|s107|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap_moq|s107|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap_moq",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|P0_paper_soap|s107|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0_paper_soap",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P0b_paper_soap_lr_matched|s107|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P1_paper_velocity_only|s107|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P1_paper_velocity_only",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P2_paper_extrap_only|s107|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P2_paper_extrap_only",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P3_paper_soap_moq|s107|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P3_paper_soap_moq",
+      "seed": 107,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|adam|s108|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "adam",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap|s108|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap_moq|s108|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap_moq",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|P0_paper_soap|s108|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0_paper_soap",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P0b_paper_soap_lr_matched|s108|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P1_paper_velocity_only|s108|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P1_paper_velocity_only",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P2_paper_extrap_only|s108|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P2_paper_extrap_only",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P3_paper_soap_moq|s108|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P3_paper_soap_moq",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|adam|s108|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "adam",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap|s108|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap_moq|s108|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap_moq",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|P0_paper_soap|s108|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0_paper_soap",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P0b_paper_soap_lr_matched|s108|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P1_paper_velocity_only|s108|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P1_paper_velocity_only",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P2_paper_extrap_only|s108|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P2_paper_extrap_only",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P3_paper_soap_moq|s108|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P3_paper_soap_moq",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|adam|s108|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "adam",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap|s108|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap_moq|s108|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap_moq",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|P0_paper_soap|s108|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0_paper_soap",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P0b_paper_soap_lr_matched|s108|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P1_paper_velocity_only|s108|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P1_paper_velocity_only",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P2_paper_extrap_only|s108|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P2_paper_extrap_only",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P3_paper_soap_moq|s108|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P3_paper_soap_moq",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|adam|s108|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "adam",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap|s108|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap_moq|s108|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap_moq",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|P0_paper_soap|s108|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0_paper_soap",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P0b_paper_soap_lr_matched|s108|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P1_paper_velocity_only|s108|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P1_paper_velocity_only",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P2_paper_extrap_only|s108|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P2_paper_extrap_only",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P3_paper_soap_moq|s108|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P3_paper_soap_moq",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|adam|s108|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "adam",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap|s108|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap_moq|s108|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap_moq",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|P0_paper_soap|s108|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0_paper_soap",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P0b_paper_soap_lr_matched|s108|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P1_paper_velocity_only|s108|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P1_paper_velocity_only",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P2_paper_extrap_only|s108|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P2_paper_extrap_only",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P3_paper_soap_moq|s108|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P3_paper_soap_moq",
+      "seed": 108,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|adam|s109|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "adam",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap|s109|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|vyas_soap_moq|s109|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "vyas_soap_moq",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|poisson|P0_paper_soap|s109|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0_paper_soap",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P0b_paper_soap_lr_matched|s109|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P1_paper_velocity_only|s109|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P1_paper_velocity_only",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|poisson|P2_paper_extrap_only|s109|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P2_paper_extrap_only",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|poisson|P3_paper_soap_moq|s109|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "poisson",
+      "arm": "P3_paper_soap_moq",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|adam|s109|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "adam",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap|s109|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|vyas_soap_moq|s109|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "vyas_soap_moq",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|burgers|P0_paper_soap|s109|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0_paper_soap",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P0b_paper_soap_lr_matched|s109|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P1_paper_velocity_only|s109|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P1_paper_velocity_only",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|burgers|P2_paper_extrap_only|s109|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P2_paper_extrap_only",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|burgers|P3_paper_soap_moq|s109|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "burgers",
+      "arm": "P3_paper_soap_moq",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|adam|s109|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "adam",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap|s109|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|vyas_soap_moq|s109|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "vyas_soap_moq",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|kovasznay|P0_paper_soap|s109|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0_paper_soap",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P0b_paper_soap_lr_matched|s109|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P1_paper_velocity_only|s109|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P1_paper_velocity_only",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|kovasznay|P2_paper_extrap_only|s109|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P2_paper_extrap_only",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|kovasznay|P3_paper_soap_moq|s109|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "kovasznay",
+      "arm": "P3_paper_soap_moq",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|adam|s109|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "adam",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap|s109|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|vyas_soap_moq|s109|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "vyas_soap_moq",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|allen_cahn|P0_paper_soap|s109|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0_paper_soap",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P0b_paper_soap_lr_matched|s109|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P1_paper_velocity_only|s109|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P1_paper_velocity_only",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|allen_cahn|P2_paper_extrap_only|s109|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P2_paper_extrap_only",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|allen_cahn|P3_paper_soap_moq|s109|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "allen_cahn",
+      "arm": "P3_paper_soap_moq",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|adam|s109|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "adam",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap|s109|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|vyas_soap_moq|s109|n5000|K20|lamNone",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "vyas_soap_moq",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": null
+    },
+    {
+      "key": "B_main|helmholtz|P0_paper_soap|s109|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0_paper_soap",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P0b_paper_soap_lr_matched|s109|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P0b_paper_soap_lr_matched",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P1_paper_velocity_only|s109|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P1_paper_velocity_only",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    },
+    {
+      "key": "B_main|helmholtz|P2_paper_extrap_only|s109|n5000|K20|lam0.1",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P2_paper_extrap_only",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.1
+    },
+    {
+      "key": "B_main|helmholtz|P3_paper_soap_moq|s109|n5000|K20|lam0.3",
+      "phase": "B_main",
+      "pde": "helmholtz",
+      "arm": "P3_paper_soap_moq",
+      "seed": 109,
+      "steps": 5000,
+      "K": 20,
+      "damping": 0.3
+    }
+  ],
+  "burgers_mat": "data/reference/burgers_shock.mat",
+  "ac_mat": "data/reference/allen_cahn.mat"
+}

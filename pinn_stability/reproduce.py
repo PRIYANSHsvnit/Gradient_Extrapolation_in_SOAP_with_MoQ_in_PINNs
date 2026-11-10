@@ -1,0 +1,56 @@
+"""Execute the archived analysis scripts in an isolated portable directory."""
+import gzip
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from .archive import ROOT, STAGES
+from .analysis import headline
+
+
+def reproduce(output):
+    output = Path(output).resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="pinn-analysis-") as temporary:
+        work = Path(temporary)
+        shutil.copytree(ROOT / "archive", work / "archive")
+        for stage in STAGES:
+            source = work / "archive" / f"stage{stage}"
+            with gzip.open(source / "results.jsonl.gz", "rb") as inp, (source / "results.jsonl").open("wb") as out:
+                shutil.copyfileobj(inp, out)
+        for stage in STAGES:
+            code_stage = 40 if stage == 41 else stage
+            args = [sys.executable, str(work / "archive" / f"stage{code_stage}/stage{code_stage}_analysis.py"),
+                    str(work / "archive" / f"stage{stage}/results.jsonl"), str(output / f"stage{stage}")]
+            dependencies = {40: [39], 41: [39], 42: [40], 43: [42], 45: [44], 46: [44, 45]}
+            args += [str(work / "archive" / f"stage{dep}/results.jsonl") for dep in dependencies.get(stage, [])]
+            result = subprocess.run(args, capture_output=True, encoding="utf-8", errors="replace",
+                                    env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+            (output / f"stage{stage}_console.txt").write_text(result.stdout + result.stderr, encoding="utf-8")
+            if result.returncode:
+                raise RuntimeError(f"Stage {stage} analysis failed; see {output / f'stage{stage}_console.txt'}")
+            print(f"Stage {stage}: analysis complete", flush=True)
+        result = subprocess.run([sys.executable, str(work / "archive/stage44/analysis_extra.py"),
+                                 str(output / "stage44/curvature_long.csv"), str(output / "stage44")],
+                                capture_output=True, encoding="utf-8", errors="replace")
+        (output / "stage44_extra_console.txt").write_text(result.stdout + result.stderr, encoding="utf-8")
+        if result.returncode:
+            raise RuntimeError("Stage 44 supplementary analysis failed; see stage44_extra_console.txt")
+    from .supplemental import stage41, stage42
+    stage41(output)
+    stage42(output)
+    from pandas import read_csv
+    from pandas.testing import assert_frame_equal
+    checked = []
+    for expected in sorted((ROOT / "results").glob("stage*/*.csv")):
+        relative = expected.relative_to(ROOT / "results")
+        actual = output / relative
+        assert_frame_equal(read_csv(expected), read_csv(actual), check_dtype=False, rtol=1e-9, atol=1e-12)
+        checked.append(relative.as_posix())
+    (output / "table_validation.json").write_text(json.dumps({"matching_tables": len(checked), "tables": checked}, indent=2), encoding="utf-8")
+    print(f"Validated {len(checked)} numerical tables against saved results", flush=True)
+    return headline(output)

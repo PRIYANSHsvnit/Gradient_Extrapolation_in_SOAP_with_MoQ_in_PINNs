@@ -1,0 +1,116 @@
+{
+  "comparisons": [
+    {
+      "pde": "poisson",
+      "first": "vyas_soap",
+      "second": "adam",
+      "n": 10,
+      "wins_first": 10,
+      "p_raw": 0.001953125,
+      "geomean_error_ratio": 0.1482069391538822,
+      "p_holm": 0.009765625
+    },
+    {
+      "pde": "burgers",
+      "first": "vyas_soap",
+      "second": "adam",
+      "n": 10,
+      "wins_first": 10,
+      "p_raw": 0.001953125,
+      "geomean_error_ratio": 0.09124120335616343,
+      "p_holm": 0.009765625
+    },
+    {
+      "pde": "kovasznay",
+      "first": "vyas_soap",
+      "second": "adam",
+      "n": 10,
+      "wins_first": 10,
+      "p_raw": 0.001953125,
+      "geomean_error_ratio": 0.046070003261470246,
+      "p_holm": 0.009765625
+    },
+    {
+      "pde": "allen_cahn",
+      "first": "vyas_soap",
+      "second": "adam",
+      "n": 10,
+      "wins_first": 10,
+      "p_raw": 0.001953125,
+      "geomean_error_ratio": 0.14116773905297578,
+      "p_holm": 0.009765625
+    },
+    {
+      "pde": "helmholtz",
+      "first": "vyas_soap",
+      "second": "adam",
+      "n": 10,
+      "wins_first": 10,
+      "p_raw": 0.001953125,
+      "geomean_error_ratio": 0.11350751472796704,
+      "p_holm": 0.009765625
+    },
+    {
+      "pde": "poisson",
+      "first": "P3_paper_soap_moq",
+      "second": "vyas_soap",
+      "n": 10,
+      "wins_first": 0,
+      "p_raw": 0.001953125,
+      "geomean_error_ratio": 24.36948751153448,
+      "p_holm": 0.009765625
+    },
+    {
+      "pde": "burgers",
+      "first": "P3_paper_soap_moq",
+      "second": "vyas_soap",
+      "n": 10,
+      "wins_first": 0,
+      "p_raw": 0.001953125,
+      "geomean_error_ratio": 19.56818067950238,
+      "p_holm": 0.009765625
+    },
+    {
+      "pde": "kovasznay",
+      "first": "P3_paper_soap_moq",
+      "second": "vyas_soap",
+      "n": 10,
+      "wins_first": 0,
+      "p_raw": 0.001953125,
+      "geomean_error_ratio": 611.884622790542,
+      "p_holm": 0.009765625
+    },
+    {
+      "pde": "allen_cahn",
+      "first": "P3_paper_soap_moq",
+      "second": "vyas_soap",
+      "n": 10,
+      "wins_first": 0,
+      "p_raw": 0.001953125,
+      "geomean_error_ratio": 7.644005696135092,
+      "p_holm": 0.009765625
+    },
+    {
+      "pde": "helmholtz",
+      "first": "P3_paper_soap_moq",
+      "second": "vyas_soap",
+      "n": 10,
+      "wins_first": 0,
+      "p_raw": 0.001953125,
+      "geomean_error_ratio": 135.10117598065062,
+      "p_holm": 0.009765625
+    }
+  ],
+  "law": {
+    "n": 105,
+    "slope": 1.0138151821618382,
+    "nominal_95_ci": [
+      0.9954288020855778,
+      1.0322015622380984
+    ],
+    "r_squared": 0.9912584814416953,
+    "ratio_min": 0.8854400539276139,
+    "ratio_max": 1.1423371690968849,
+    "note": "Nominal regression interval; shared PDEs and seeds are not independent."
+  }
+}

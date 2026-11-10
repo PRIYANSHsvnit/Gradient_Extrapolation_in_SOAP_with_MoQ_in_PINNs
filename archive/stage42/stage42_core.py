@@ -1,0 +1,793 @@
+"""Stage 42 core = Stage 40/41 core + diagnostic-only additions (training path unchanged):
+  * loss_components(): PDE-residual / IC / BC terms on the current batch at each checkpoint
+  * error_by_time(): relative L2 error in 10 time slices at the end (Burgers, Allen-Cahn)
+--- Stage 40/41 docstring ---
+Stage 40/41 core = Stage 39 core + per-run overrides of learning rate (lr) and MoQ
+coefficient (mu), and long-horizon checkpoints. With lr=None and mu=None, behaviour is
+bit-for-bit the Stage 39 behaviour (same defaults). Stage 39 master is left untouched.
+
+--- original Stage 39 docstring ---
+Stage 39 core: Paper-faithful SOAP+MoQ factorial test across 5 PDEs.
+
+Single source of truth for the Stage 39 Kaggle notebook. The notebook writes
+this file to disk and launches worker subprocesses that import it.
+
+Design (preregistered in stage39/STAGE39_PROTOCOL.md):
+  * PDE definitions, collocation schedule, loss weights, evaluation, network and
+    Vyas SOAP are copied verbatim from Stage 35.2.1 (the parity-tested pipeline
+    that produced the 150-run, 10-seed, 5000-step dataset).
+  * NEW: PaperSOAP — the literal ICLR-2026 paper recurrence, Eqs. (2)-(5):
+        G_moq = (1+mu) G_t - mu G_{t-1}                      (4)
+        A <- b2 A + (1-b2) Gf Gf^T,  B <- b2 B + (1-b2) Gf^T Gf  (2), Gf = G_moq (paper sec 2.2)
+        P = (A+lam I)^-1/2 G_moq (B+lam I)^-1/2              (3), refreshed every F steps
+        V <- mu V - lr P ;  theta <- theta + V               (5)
+    with two independent switches, giving a 2x2 factorial decomposition of MoQ:
+        P0 = no extrapolation, no velocity   (paper-style "SOAP" baseline)
+        P1 = velocity only (heavy ball)
+        P2 = extrapolation only
+        P3 = extrapolation + velocity        (paper's full SOAP+MoQ)
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import sys
+import time
+from itertools import chain
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
+import scipy.io as sio
+import torch
+import torch.nn as nn
+import torch.optim as optim
+
+MU = 0.85
+LR = 1e-3
+
+
+# =============================================================================
+# Network (verbatim Stage 35.2.1)
+# =============================================================================
+class PINNMLP(nn.Module):
+    def __init__(self, in_dim: int = 2, out_dim: int = 1, width: int = 128, hidden_layers: int = 4):
+        super().__init__()
+        layers = [nn.Linear(in_dim, width), nn.Tanh()]
+        for _ in range(hidden_layers - 1):
+            layers.extend([nn.Linear(width, width), nn.Tanh()])
+        layers.append(nn.Linear(width, out_dim))
+        self.net = nn.Sequential(*layers)
+        for m in self.modules():
+            if isinstance(m, nn.Linear):
+                nn.init.xavier_uniform_(m.weight)
+                nn.init.zeros_(m.bias)
+
+    def forward(self, x):
+        return self.net(x)
+
+
+def set_seed(seed: int):
+    import random
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    np.random.seed(seed)
+    random.seed(seed)
+
+
+# =============================================================================
+# Vyas et al. SOAP (verbatim Stage 35.2.1 port of official SOAP; parity-tested)
+# =============================================================================
+class CanonicalSOAP(optim.Optimizer):
+    def __init__(self, params, lr=1e-3, betas=(0.95, 0.95), shampoo_beta=-1.0, eps=1e-8,
+                 weight_decay=0.0, precondition_frequency=10, max_precond_dim=10000,
+                 merge_dims=False, precondition_1d=False, normalize_grads=False, correct_bias=True):
+        defaults = dict(lr=lr, betas=betas, shampoo_beta=shampoo_beta, eps=eps, weight_decay=weight_decay,
+                        precondition_frequency=precondition_frequency, max_precond_dim=max_precond_dim,
+                        merge_dims=merge_dims, precondition_1d=precondition_1d,
+                        normalize_grads=normalize_grads, correct_bias=correct_bias)
+        super().__init__(params, defaults)
+
+    def init_preconditioner(self, grad, state, precondition_frequency=10, shampoo_beta=0.95,
+                            max_precond_dim=10000, precondition_1d=False, merge_dims=False):
+        state["GG"] = []
+        if grad.dim() == 1:
+            if precondition_1d and grad.shape[0] <= max_precond_dim:
+                state["GG"].append(torch.zeros(grad.shape[0], grad.shape[0], device=grad.device, dtype=grad.dtype))
+            else:
+                state["GG"].append([])
+        else:
+            for sh in grad.shape:
+                if sh <= max_precond_dim:
+                    state["GG"].append(torch.zeros(sh, sh, device=grad.device, dtype=grad.dtype))
+                else:
+                    state["GG"].append([])
+        state["Q"] = None
+        state["precondition_frequency"] = precondition_frequency
+        state["shampoo_beta"] = shampoo_beta
+
+    def project(self, grad, state, merge_dims=False, max_precond_dim=10000):
+        original_shape = grad.shape
+        for q in state["Q"]:
+            if q is not None and len(q) > 0:
+                grad = torch.tensordot(grad, q, dims=[[0], [0]])
+            else:
+                grad = torch.moveaxis(grad, 0, -1)
+        return grad.reshape(original_shape)
+
+    def project_back(self, grad, state, merge_dims=False, max_precond_dim=10000):
+        original_shape = grad.shape
+        for q in state["Q"]:
+            if q is not None and len(q) > 0:
+                grad = torch.tensordot(grad, q, dims=[[0], [1]])
+            else:
+                grad = torch.moveaxis(grad, 0, -1)
+        return grad.reshape(original_shape)
+
+    def get_orthogonal_matrix(self, mat):
+        matrix = []
+        for m in mat:
+            if len(m) == 0:
+                matrix.append([])
+                continue
+            m_float = m.data.float()
+            try:
+                _, Q = torch.linalg.eigh(m_float + 1e-30 * torch.eye(m_float.shape[0], device=m_float.device))
+            except Exception:
+                _, Q = torch.linalg.eigh(m_float.to(torch.float64) + 1e-30 * torch.eye(m_float.shape[0], device=m_float.device, dtype=torch.float64))
+                Q = Q.to(m_float.dtype)
+            Q = torch.flip(Q, [1])
+            matrix.append(Q)
+        return matrix
+
+    def get_orthogonal_matrix_QR(self, state, max_precond_dim=10000, merge_dims=False):
+        matrix, orth_matrix = [], []
+        for m, o in zip(state["GG"], state["Q"]):
+            if len(m) == 0:
+                matrix.append([]); orth_matrix.append([])
+                continue
+            matrix.append(m.data.float()); orth_matrix.append(o.data.float())
+        exp_avg_sq = state["exp_avg_sq"]
+        final = []
+        for ind, (m, o) in enumerate(zip(matrix, orth_matrix)):
+            if len(m) == 0:
+                final.append([])
+                continue
+            est_eig = torch.diag(o.T @ m @ o)
+            sort_idx = torch.argsort(est_eig, descending=True)
+            exp_avg_sq = exp_avg_sq.index_select(ind, sort_idx)
+            o = o[:, sort_idx]
+            Q, _ = torch.linalg.qr(m @ o)
+            final.append(Q)
+        state["exp_avg_sq"] = exp_avg_sq
+        return final
+
+    def update_preconditioner(self, grad, state, max_precond_dim=10000, merge_dims=False, precondition_1d=False):
+        if state["Q"] is not None:
+            state["exp_avg"] = self.project_back(state["exp_avg"], state)
+        if grad.dim() == 1:
+            if precondition_1d and grad.shape[0] <= max_precond_dim:
+                state["GG"][0].lerp_(grad.unsqueeze(1) @ grad.unsqueeze(0), 1 - state["shampoo_beta"])
+        else:
+            for idx, sh in enumerate(grad.shape):
+                if sh <= max_precond_dim:
+                    outer = torch.tensordot(grad, grad, dims=[[*chain(range(idx), range(idx + 1, len(grad.shape)))]] * 2)
+                    state["GG"][idx].lerp_(outer, 1 - state["shampoo_beta"])
+        if state["Q"] is None:
+            state["Q"] = self.get_orthogonal_matrix(state["GG"])
+        elif state["step"] > 0 and state["step"] % state["precondition_frequency"] == 0:
+            state["Q"] = self.get_orthogonal_matrix_QR(state, max_precond_dim, merge_dims)
+        if state["step"] > 0:
+            state["exp_avg"] = self.project(state["exp_avg"], state)
+
+    @torch.no_grad()
+    def step(self, closure=None):
+        for group in self.param_groups:
+            for p in group["params"]:
+                if p.grad is None:
+                    continue
+                grad = p.grad
+                state = self.state[p]
+                if "step" not in state:
+                    state["step"] = 0
+                    state["exp_avg"] = torch.zeros_like(grad)
+                    state["exp_avg_sq"] = torch.zeros_like(grad)
+                if "Q" not in state:
+                    s_beta = group["shampoo_beta"] if group["shampoo_beta"] >= 0 else group["betas"][1]
+                    self.init_preconditioner(grad, state, precondition_frequency=group["precondition_frequency"],
+                                             precondition_1d=group["precondition_1d"], shampoo_beta=s_beta,
+                                             max_precond_dim=group["max_precond_dim"], merge_dims=group["merge_dims"])
+                    self.update_preconditioner(grad, state, max_precond_dim=group["max_precond_dim"],
+                                               merge_dims=group["merge_dims"], precondition_1d=group["precondition_1d"])
+                    continue
+                grad_projected = self.project(grad, state)
+                exp_avg, exp_avg_sq = state["exp_avg"], state["exp_avg_sq"]
+                beta1, beta2 = group["betas"]
+                state["step"] += 1
+                exp_avg.mul_(beta1).add_(grad_projected, alpha=(1.0 - beta1))
+                exp_avg_sq.mul_(beta2).add_(grad_projected.square(), alpha=(1.0 - beta2))
+                denom = exp_avg_sq.sqrt().add_(group["eps"])
+                step_size = group["lr"]
+                if group["correct_bias"]:
+                    bias1 = 1.0 - beta1 ** (state["step"])
+                    bias2 = 1.0 - beta2 ** (state["step"])
+                    step_size = step_size * (bias2 ** 0.5) / bias1
+                norm_grad = self.project_back(exp_avg / denom, state)
+                p.add_(norm_grad, alpha=-step_size)
+                if group["weight_decay"] > 0.0:
+                    p.add_(p, alpha=(-group["lr"] * group["weight_decay"]))
+                self.update_preconditioner(grad, state, max_precond_dim=group["max_precond_dim"],
+                                           merge_dims=group["merge_dims"], precondition_1d=group["precondition_1d"])
+        return None
+
+
+class CanonicalSOAP_MoQ_Grad(CanonicalSOAP):
+    """Verbatim Stage 35.2.1: Vyas SOAP fed the extrapolated gradient (no velocity)."""
+
+    def __init__(self, params, mu: float = 0.85, **kwargs):
+        super().__init__(params, **kwargs)
+        self.mu = mu
+
+    @torch.no_grad()
+    def step(self, closure=None):
+        orig = {}
+        for group in self.param_groups:
+            for p in group["params"]:
+                if p.grad is None:
+                    continue
+                state = self.state[p]
+                raw_g = p.grad.clone()
+                orig[p] = raw_g
+                if "prev_raw_g" not in state:
+                    state["prev_raw_g"] = torch.zeros_like(raw_g)
+                if "step" in state and state["step"] > 0:
+                    g_moq = (1.0 + self.mu) * raw_g - self.mu * state["prev_raw_g"]
+                else:
+                    g_moq = raw_g.clone()
+                state["prev_raw_g"].copy_(raw_g)
+                p.grad.copy_(g_moq)
+        super().step()
+        for p, g in orig.items():
+            p.grad.copy_(g)
+        return None
+
+
+# =============================================================================
+# NEW: PaperSOAP — literal ICLR-2026 Eqs. (2)-(5), factorial switches
+# =============================================================================
+class PaperSOAP(optim.Optimizer):
+    """Literal reconstruction of the paper's SOAP-style optimizer.
+
+    extrapolate: apply Eq. (4) MoQ gradient extrapolation.
+    velocity:    apply Eq. (5) heavy-ball velocity with coefficient mu.
+    Factors are accumulated from the same tensor passed to the preconditioner
+    (G_moq when extrapolating), as stated in paper Sec. 2.2 lines 93-95.
+    1-D tensors (biases) use the diagonal analogue of Eq. (3): g * (v + lam)^-1/2.
+    No trace normalisation, clipping, or other safeguards (none in the paper).
+    """
+
+    def __init__(self, params, lr=LR, beta2=0.95, damping=1e-2, precondition_frequency=10,
+                 mu=MU, extrapolate=True, velocity=True):
+        defaults = dict(lr=lr, beta2=beta2, damping=damping, F=precondition_frequency,
+                        mu=mu, extrapolate=extrapolate, velocity=velocity)
+        super().__init__(params, defaults)
+        self.last_aniso = float("nan")  # max_l cond(A_l+lam I)^1/2 * cond(B_l+lam I)^1/2
+        self.last_gain = float("nan")  # max_l ||P_l|| / ||G_l|| over matrix tensors (telemetry)
+
+    @staticmethod
+    def _inv_sqrt(M: torch.Tensor, lam: float) -> torch.Tensor:
+        M64 = M.to(torch.float64)
+        I = torch.eye(M64.shape[0], device=M64.device, dtype=torch.float64)
+        evals, evecs = torch.linalg.eigh(M64 + lam * I)
+        evals = torch.clamp(evals, min=lam)
+        # anisotropy of the inverse-root operator: sqrt(cond(A + lam I)); 1.0 == isotropic (SGD-like)
+        aniso = float(torch.sqrt(evals.max() / evals.min()).item())
+        return (evecs @ torch.diag(evals.rsqrt()) @ evecs.T).to(M.dtype), aniso
+
+    @torch.no_grad()
+    def step(self, closure=None, want_gain: bool = False):
+        gains, anis = [], []
+        for g in self.param_groups:
+            lr, b2, lam, F, mu = g["lr"], g["beta2"], g["damping"], g["F"], g["mu"]
+            for p in g["params"]:
+                if p.grad is None:
+                    continue
+                G = p.grad
+                st = self.state[p]
+                if not st:
+                    st["step"] = 0
+                    st["prev"] = None
+                    st["V"] = torch.zeros_like(p)
+                    if p.dim() >= 2:
+                        st["A"] = torch.zeros(G.shape[0], G.shape[0], device=G.device, dtype=G.dtype)
+                        st["B"] = torch.zeros(G.shape[1], G.shape[1], device=G.device, dtype=G.dtype)
+                        st["iA"] = None
+                        st["iB"] = None
+                    else:
+                        st["v"] = torch.zeros_like(p)
+                st["step"] += 1
+                k = st["step"]
+                if g["extrapolate"] and st["prev"] is not None:
+                    Gm = (1.0 + mu) * G - mu * st["prev"]
+                else:
+                    Gm = G.clone()
+                st["prev"] = G.clone()
+                if p.dim() >= 2:
+                    st["A"].mul_(b2).addmm_(Gm, Gm.T, alpha=1.0 - b2)
+                    st["B"].mul_(b2).addmm_(Gm.T, Gm, alpha=1.0 - b2)
+                    if st["iA"] is None or k % F == 0:
+                        st["iA"], aA = self._inv_sqrt(st["A"], lam)
+                        st["iB"], aB = self._inv_sqrt(st["B"], lam)
+                        st["aniso"] = aA * aB  # spectral spread of the Kronecker operator
+                    if want_gain:
+                        anis.append(st["aniso"])
+                    P = st["iA"] @ Gm @ st["iB"]
+                    if want_gain:
+                        gains.append((torch.linalg.vector_norm(P) / (torch.linalg.vector_norm(Gm) + 1e-30)))
+                else:
+                    st["v"].mul_(b2).addcmul_(Gm, Gm, value=1.0 - b2)
+                    P = Gm / torch.sqrt(st["v"] + lam)
+                if g["velocity"]:
+                    st["V"].mul_(mu).add_(P, alpha=-lr)
+                    p.add_(st["V"])
+                else:
+                    p.add_(P, alpha=-lr)
+        if want_gain and gains:
+            self.last_gain = float(torch.stack(gains).max().item())
+            self.last_aniso = float(max(anis))
+        return None
+
+
+PAPER_ARMS = {
+    "P0_paper_soap": dict(extrapolate=False, velocity=False),
+    # step-size-matched control: lr / (1 - mu) equals the asymptotic heavy-ball step of P1/P3
+    "P0b_paper_soap_lr_matched": dict(extrapolate=False, velocity=False, lr=LR / (1.0 - MU)),
+    "P1_paper_velocity_only": dict(extrapolate=False, velocity=True),
+    "P2_paper_extrap_only": dict(extrapolate=True, velocity=False),
+    "P3_paper_soap_moq": dict(extrapolate=True, velocity=True),
+}
+ALL_ARMS = ["adam", "vyas_soap", "vyas_soap_moq"] + list(PAPER_ARMS)
+
+
+def make_optimizer(arm: str, params, damping: Optional[float] = None,
+                   lr: Optional[float] = None, mu: Optional[float] = None):
+    """lr/mu None -> Stage 39 defaults. An explicit lr overrides the arm's default lr
+    (including P0b's lr/(1-mu)); mu applies to every MoQ/velocity mechanism of the arm."""
+    mu = MU if mu is None else mu
+    if arm == "adam":
+        return optim.Adam(params, lr=LR if lr is None else lr, betas=(0.9, 0.999))
+    if arm == "vyas_soap":
+        return CanonicalSOAP(params, lr=LR if lr is None else lr, betas=(0.95, 0.95), precondition_frequency=10)
+    if arm == "vyas_soap_moq":
+        return CanonicalSOAP_MoQ_Grad(params, lr=LR if lr is None else lr, betas=(0.95, 0.95),
+                                      precondition_frequency=10, mu=mu)
+    if arm in PAPER_ARMS:
+        assert damping is not None, "paper arms need a damping value"
+        kw = dict(PAPER_ARMS[arm])
+        default_lr = kw.pop("lr", LR)
+        return PaperSOAP(params, lr=default_lr if lr is None else lr, damping=damping, mu=mu, **kw)
+    raise ValueError(arm)
+
+
+def selftest_paper_soap(n_steps: int = 23, tol: float = 1e-10) -> float:
+    """Checks PaperSOAP (all 4 switch combinations) against an independent,
+    literal float64 implementation of paper Eqs. (2)-(5) on a 3x4 matrix + bias."""
+    worst = 0.0
+    for ex in (False, True):
+        for ve in (False, True):
+            torch.manual_seed(0)
+            W = torch.randn(3, 4, dtype=torch.float64, requires_grad=True)
+            bvec = torch.randn(3, dtype=torch.float64, requires_grad=True)
+            opt = PaperSOAP([W, bvec], lr=0.05, damping=0.3, precondition_frequency=5, mu=MU,
+                            extrapolate=ex, velocity=ve)
+            Wr, br = W.detach().clone(), bvec.detach().clone()
+            A = torch.zeros(3, 3, dtype=torch.float64); B = torch.zeros(4, 4, dtype=torch.float64)
+            v = torch.zeros(3, dtype=torch.float64); VW = torch.zeros_like(Wr); Vb = torch.zeros_like(br)
+            pW = pb = None; iA = iB = None
+            gen = torch.Generator().manual_seed(1)
+            def isq(M):
+                e, Q = torch.linalg.eigh(M + 0.3 * torch.eye(M.shape[0], dtype=torch.float64))
+                return Q @ torch.diag(e.clamp(min=0.3).rsqrt()) @ Q.T
+            for k in range(1, n_steps + 1):
+                X = torch.randn(4, 5, dtype=torch.float64, generator=gen)
+                # gradients of a fixed quadratic-ish loss at the two (identical) iterates
+                def grads(Wc, bc):
+                    Wc = Wc.detach().clone().requires_grad_(True); bc = bc.detach().clone().requires_grad_(True)
+                    L = (torch.tanh(Wc @ X + bc[:, None]) ** 2).sum()
+                    return torch.autograd.grad(L, (Wc, bc))
+                gW, gb = grads(W, bvec)
+                W.grad, bvec.grad = gW.clone(), gb.clone()
+                opt.step()
+                rgW, rgb = grads(Wr, br)
+                mW = (1 + MU) * rgW - MU * pW if (ex and pW is not None) else rgW.clone()
+                mb = (1 + MU) * rgb - MU * pb if (ex and pb is not None) else rgb.clone()
+                pW, pb = rgW.clone(), rgb.clone()
+                A = 0.95 * A + 0.05 * mW @ mW.T; B = 0.95 * B + 0.05 * mW.T @ mW
+                if iA is None or k % 5 == 0:
+                    iA, iB = isq(A), isq(B)
+                PW = iA @ mW @ iB
+                v = 0.95 * v + 0.05 * mb * mb; Pb = mb / torch.sqrt(v + 0.3)
+                if ve:
+                    VW = MU * VW - 0.05 * PW; Vb = MU * Vb - 0.05 * Pb; Wr = Wr + VW; br = br + Vb
+                else:
+                    Wr = Wr - 0.05 * PW; br = br - 0.05 * Pb
+                worst = max(worst, float((W.detach() - Wr).abs().max()), float((bvec.detach() - br).abs().max()))
+    assert worst < tol, f"PaperSOAP self-test failed: max deviation {worst:.3e}"
+    return worst
+
+
+# =============================================================================
+# PDEs (verbatim Stage 35.2.1 definitions)
+# =============================================================================
+PDES = ["poisson", "burgers", "kovasznay", "allen_cahn", "helmholtz"]
+PDE_OUT_DIM = {"poisson": 1, "burgers": 1, "kovasznay": 3, "allen_cahn": 1, "helmholtz": 1}
+RE = 40.0
+KOV_LAM = RE / 2.0 - math.sqrt((RE ** 2) / 4.0 + 4.0 * (math.pi ** 2))
+
+
+def poisson_exact(x, y):
+    return torch.sin(math.pi * x) * torch.sin(math.pi * y)
+
+
+def poisson_source(pts):
+    return 2.0 * (math.pi ** 2) * torch.sin(math.pi * pts[:, 0:1]) * torch.sin(math.pi * pts[:, 1:2])
+
+
+def helmholtz_exact(xy):
+    return torch.sin(math.pi * xy[:, 0:1]) * torch.sin(4.0 * math.pi * xy[:, 1:2])
+
+
+def helmholtz_source(xy):
+    return (17.0 * (math.pi ** 2) - 1.0) * helmholtz_exact(xy)
+
+
+def kov_uvp(xy):
+    x, y = xy[:, 0:1], xy[:, 1:2]
+    u = 1.0 - torch.exp(KOV_LAM * x) * torch.cos(2.0 * math.pi * y)
+    v = (KOV_LAM / (2.0 * math.pi)) * torch.exp(KOV_LAM * x) * torch.sin(2.0 * math.pi * y)
+    p = 0.5 * (1.0 - torch.exp(2.0 * KOV_LAM * x))
+    return torch.cat([u, v, p], dim=1)
+
+
+def get_eval_data(pde: str, dev, burgers_mat: str, ac_mat: str):
+    if pde in ("poisson", "helmholtz", "kovasznay"):
+        lo_x, hi_x, lo_y, hi_y = {"poisson": (0, 1, 0, 1), "helmholtz": (-1, 1, -1, 1),
+                                  "kovasznay": (-0.5, 1.0, -0.5, 1.5)}[pde]
+        gx = torch.linspace(lo_x, hi_x, 128, device=dev)
+        gy = torch.linspace(lo_y, hi_y, 128, device=dev)
+        my, mx = torch.meshgrid(gy, gx, indexing="ij")
+        pts = torch.stack([mx.flatten(), my.flatten()], dim=1)
+        ref = {"poisson": lambda q: poisson_exact(q[:, 0:1], q[:, 1:2]),
+               "helmholtz": helmholtz_exact, "kovasznay": kov_uvp}[pde](pts)
+        return pts, ref
+    if pde == "burgers":
+        mat = sio.loadmat(burgers_mat)
+        x = torch.tensor(mat["x"].flatten(), dtype=torch.float32, device=dev)
+        t = torch.tensor(mat["t"].flatten(), dtype=torch.float32, device=dev)
+        us = torch.tensor(mat["usol"].T, dtype=torch.float32, device=dev)
+        mt, mx = torch.meshgrid(t, x, indexing="ij")
+        return torch.stack([mx.flatten(), mt.flatten()], dim=1), us.reshape(-1, 1)
+    if pde == "allen_cahn":
+        mat = sio.loadmat(ac_mat)
+        x = torch.tensor(mat["x"].flatten(), dtype=torch.float32, device=dev)
+        t = torch.tensor((mat["tt"] if "tt" in mat else mat["t"]).flatten(), dtype=torch.float32, device=dev)
+        u = mat["usol"] if "usol" in mat else (mat["uu"] if "uu" in mat else mat["u"])
+        u = torch.tensor(np.real(u), dtype=torch.float32, device=dev)
+        mt, mx = torch.meshgrid(t, x, indexing="ij")
+        return torch.stack([mx.flatten(), mt.flatten()], dim=1), u.flatten().unsqueeze(1)
+    raise ValueError(pde)
+
+
+def evaluate(pde, model, eval_data) -> Tuple[float, Optional[float], Optional[float]]:
+    """Returns (primary, secondary, joint). Kovasznay: primary = velocity (u,v),
+    secondary = pressure, joint = (u,v,p) concatenated (the paper's metric)."""
+    pts, ref = eval_data
+    with torch.no_grad():
+        pred = model(pts)
+        if pde == "kovasznay":
+            vel = float(torch.linalg.vector_norm(pred[:, :2] - ref[:, :2]) / torch.linalg.vector_norm(ref[:, :2]))
+            pr = float(torch.linalg.vector_norm(pred[:, 2:] - ref[:, 2:]) / torch.linalg.vector_norm(ref[:, 2:]))
+            jt = float(torch.linalg.vector_norm(pred - ref) / torch.linalg.vector_norm(ref))
+            return vel, pr, jt
+        return float(torch.linalg.vector_norm(pred - ref) / torch.linalg.vector_norm(ref)), None, None
+
+
+def build_schedule(pde: str, total_steps: int, K: int, dev) -> List[Dict[str, torch.Tensor]]:
+    sched = []
+    n_pde, n_bc = 1024, 256
+    cur = None
+    for i in range(total_steps):
+        if i % K == 0:
+            if pde == "poisson":
+                pc = torch.rand(n_pde, 2, device=dev)
+                s = torch.rand(n_bc // 4, 1, device=dev)
+                bc = torch.cat([torch.cat([s, torch.ones_like(s)], 1), torch.cat([s, torch.zeros_like(s)], 1),
+                                torch.cat([torch.ones_like(s), s], 1), torch.cat([torch.zeros_like(s), s], 1)], 0)
+                cur = {"xy_colloc": pc, "xy_bc": bc, "u_bc": torch.zeros(n_bc, 1, device=dev)}
+            elif pde == "burgers":
+                xc = torch.rand(n_pde, 1, device=dev) * 2 - 1
+                tc = torch.rand(n_pde, 1, device=dev)
+                xic = torch.rand(n_bc, 1, device=dev) * 2 - 1
+                tb = torch.rand(n_bc // 2, 1, device=dev)
+                cur = {"xt_colloc": torch.cat([xc, tc], 1),
+                       "xt_ic": torch.cat([xic, torch.zeros_like(xic)], 1), "u_ic": -torch.sin(math.pi * xic),
+                       "xt_bc": torch.cat([torch.cat([-torch.ones_like(tb), tb], 1), torch.cat([torch.ones_like(tb), tb], 1)], 0)}
+            elif pde == "kovasznay":
+                xc = torch.rand(n_pde, 1, device=dev) * 1.5 - 0.5
+                yc = torch.rand(n_pde, 1, device=dev) * 2.0 - 0.5
+                sx = torch.rand(n_bc // 4, 1, device=dev) * 1.5 - 0.5
+                sy = torch.rand(n_bc // 4, 1, device=dev) * 2.0 - 0.5
+                bc = torch.cat([torch.cat([sx, torch.full_like(sx, 1.5)], 1), torch.cat([sx, torch.full_like(sx, -0.5)], 1),
+                                torch.cat([torch.full_like(sy, 1.0), sy], 1), torch.cat([torch.full_like(sy, -0.5), sy], 1)], 0)
+                cur = {"xy_colloc": torch.cat([xc, yc], 1), "xy_bc": bc, "uvp_bc": kov_uvp(bc)}
+            elif pde == "allen_cahn":
+                xc = torch.rand(n_pde, 1, device=dev) * 2 - 1
+                tc = torch.rand(n_pde, 1, device=dev)
+                xic = torch.rand(n_bc, 1, device=dev) * 2 - 1
+                tb = torch.rand(n_bc, 1, device=dev)
+                cur = {"xt_colloc": torch.cat([xc, tc], 1),
+                       "xt_ic": torch.cat([xic, torch.zeros_like(xic)], 1), "u_ic": (xic ** 2) * torch.cos(math.pi * xic),
+                       "xt_bc_l": torch.cat([-torch.ones_like(tb), tb], 1), "xt_bc_r": torch.cat([torch.ones_like(tb), tb], 1)}
+            elif pde == "helmholtz":
+                xy = torch.rand(n_pde, 2, device=dev) * 2 - 1
+                s = torch.rand(n_bc // 4, 1, device=dev) * 2 - 1
+                bc = torch.cat([torch.cat([s, torch.ones_like(s)], 1), torch.cat([s, -torch.ones_like(s)], 1),
+                                torch.cat([torch.ones_like(s), s], 1), torch.cat([-torch.ones_like(s), s], 1)], 0)
+                cur = {"xy_colloc": xy, "xy_bc": bc}
+        sched.append(cur)
+    return sched
+
+
+def _d(y, x):
+    return torch.autograd.grad(y, x, grad_outputs=torch.ones_like(y), create_graph=True)[0]
+
+
+def pde_loss(pde: str, model, b) -> torch.Tensor:
+    if pde in ("poisson", "helmholtz"):
+        xy = b["xy_colloc"].clone().requires_grad_(True)
+        u = model(xy)
+        g = _d(u, xy)
+        lap = _d(g[:, 0:1], xy)[:, 0:1] + _d(g[:, 1:2], xy)[:, 1:2]
+        if pde == "poisson":
+            r = -lap - poisson_source(xy)
+            lb = torch.mean((model(b["xy_bc"]) - b["u_bc"]) ** 2)
+        else:
+            r = -(lap + 1.0 * u) - helmholtz_source(xy)
+            lb = torch.mean(model(b["xy_bc"]) ** 2)
+        return torch.mean(r ** 2) + 20.0 * lb
+    if pde == "burgers":
+        xt = b["xt_colloc"].clone().requires_grad_(True)
+        u = model(xt)
+        g = _d(u, xt)
+        ux, ut = g[:, 0:1], g[:, 1:2]
+        uxx = _d(ux, xt)[:, 0:1]
+        r = ut + u * ux - (0.01 / math.pi) * uxx
+        return torch.mean(r ** 2) + 20.0 * torch.mean((model(b["xt_ic"]) - b["u_ic"]) ** 2) + 20.0 * torch.mean(model(b["xt_bc"]) ** 2)
+    if pde == "kovasznay":
+        xy = b["xy_colloc"].clone().requires_grad_(True)
+        o = model(xy)
+        u, v, p = o[:, 0:1], o[:, 1:2], o[:, 2:3]
+        gu, gv, gp = _d(u, xy), _d(v, xy), _d(p, xy)
+        ux, uy, vx, vy = gu[:, 0:1], gu[:, 1:2], gv[:, 0:1], gv[:, 1:2]
+        uxx, uyy = _d(ux, xy)[:, 0:1], _d(uy, xy)[:, 1:2]
+        vxx, vyy = _d(vx, xy)[:, 0:1], _d(vy, xy)[:, 1:2]
+        nu = 1.0 / RE
+        ru = u * ux + v * uy + gp[:, 0:1] - nu * (uxx + uyy)
+        rv = u * vx + v * vy + gp[:, 1:2] - nu * (vxx + vyy)
+        rc = ux + vy
+        return torch.mean(ru ** 2 + rv ** 2 + rc ** 2) + 20.0 * torch.mean((model(b["xy_bc"]) - b["uvp_bc"]) ** 2)
+    if pde == "allen_cahn":
+        xt = b["xt_colloc"].clone().requires_grad_(True)
+        u = model(xt)
+        g = _d(u, xt)
+        ux, ut = g[:, 0:1], g[:, 1:2]
+        uxx = _d(ux, xt)[:, 0:1]
+        r = ut - 0.0001 * uxx + 5.0 * u ** 3 - 5.0 * u
+        xl = b["xt_bc_l"].clone().requires_grad_(True)
+        xr = b["xt_bc_r"].clone().requires_grad_(True)
+        ul, ur = model(xl), model(xr)
+        lbc = torch.mean((ul - ur) ** 2) + torch.mean((_d(ul, xl)[:, 0:1] - _d(ur, xr)[:, 0:1]) ** 2)
+        return torch.mean(r ** 2) + 20.0 * torch.mean((model(b["xt_ic"]) - b["u_ic"]) ** 2) + 20.0 * lbc
+    raise ValueError(pde)
+
+
+# =============================================================================
+# One training run with mechanistic telemetry
+# =============================================================================
+@torch.enable_grad()
+def loss_components(pde: str, model, b) -> Dict[str, float]:
+    """Unweighted loss terms (same formulas as pde_loss, which uses weight 20 on IC/BC).
+    Diagnostic only: never used for training."""
+    if pde in ("poisson", "helmholtz"):
+        xy = b["xy_colloc"].clone().requires_grad_(True)
+        u = model(xy); g = _d(u, xy)
+        lap = _d(g[:, 0:1], xy)[:, 0:1] + _d(g[:, 1:2], xy)[:, 1:2]
+        if pde == "poisson":
+            r = -lap - poisson_source(xy); lb = torch.mean((model(b["xy_bc"]) - b["u_bc"]) ** 2)
+        else:
+            r = -(lap + 1.0 * u) - helmholtz_source(xy); lb = torch.mean(model(b["xy_bc"]) ** 2)
+        return {"residual": float(torch.mean(r ** 2)), "bc": float(lb)}
+    if pde == "burgers":
+        xt = b["xt_colloc"].clone().requires_grad_(True)
+        u = model(xt); g = _d(u, xt); ux, ut = g[:, 0:1], g[:, 1:2]; uxx = _d(ux, xt)[:, 0:1]
+        r = ut + u * ux - (0.01 / math.pi) * uxx
+        return {"residual": float(torch.mean(r ** 2)), "ic": float(torch.mean((model(b["xt_ic"]) - b["u_ic"]) ** 2)),
+                "bc": float(torch.mean(model(b["xt_bc"]) ** 2))}
+    if pde == "kovasznay":
+        xy = b["xy_colloc"].clone().requires_grad_(True)
+        o = model(xy); u, v, p = o[:, 0:1], o[:, 1:2], o[:, 2:3]
+        gu, gv, gp = _d(u, xy), _d(v, xy), _d(p, xy)
+        ux, uy, vx, vy = gu[:, 0:1], gu[:, 1:2], gv[:, 0:1], gv[:, 1:2]
+        uxx, uyy, vxx, vyy = _d(ux, xy)[:, 0:1], _d(uy, xy)[:, 1:2], _d(vx, xy)[:, 0:1], _d(vy, xy)[:, 1:2]
+        nu = 1.0 / RE
+        ru = u * ux + v * uy + gp[:, 0:1] - nu * (uxx + uyy); rv = u * vx + v * vy + gp[:, 1:2] - nu * (vxx + vyy)
+        return {"residual": float(torch.mean(ru ** 2 + rv ** 2)), "continuity": float(torch.mean((ux + vy) ** 2)),
+                "bc": float(torch.mean((model(b["xy_bc"]) - b["uvp_bc"]) ** 2))}
+    if pde == "allen_cahn":
+        xt = b["xt_colloc"].clone().requires_grad_(True)
+        u = model(xt); g = _d(u, xt); ux, ut = g[:, 0:1], g[:, 1:2]; uxx = _d(ux, xt)[:, 0:1]
+        r = ut - 0.0001 * uxx + 5.0 * u ** 3 - 5.0 * u
+        xl = b["xt_bc_l"].clone().requires_grad_(True); xr = b["xt_bc_r"].clone().requires_grad_(True)
+        ul, ur = model(xl), model(xr)
+        return {"residual": float(torch.mean(r ** 2)), "ic": float(torch.mean((model(b["xt_ic"]) - b["u_ic"]) ** 2)),
+                "bc_periodic_u": float(torch.mean((ul - ur) ** 2)),
+                "bc_periodic_ux": float(torch.mean((_d(ul, xl)[:, 0:1] - _d(ur, xr)[:, 0:1]) ** 2))}
+    raise ValueError(pde)
+
+
+def error_by_time(pde: str, model, eval_data, n_bins: int = 10) -> Optional[List[float]]:
+    """Relative L2 error in n_bins equal time slices (time-dependent PDEs only)."""
+    if pde not in ("burgers", "allen_cahn"):
+        return None
+    pts, ref = eval_data
+    with torch.no_grad():
+        pred = model(pts)
+    t = pts[:, 1]
+    edges = torch.linspace(float(t.min()), float(t.max()) + 1e-9, n_bins + 1, device=t.device)
+    out = []
+    for i in range(n_bins):
+        m = (t >= edges[i]) & (t < edges[i + 1])
+        out.append(float(torch.linalg.vector_norm(pred[m] - ref[m]) / (torch.linalg.vector_norm(ref[m]) + 1e-12)))
+    return out
+
+
+CHECKPOINTS = [0, 100, 250, 500, 1000, 2000, 3000, 4000, 5000, 7500, 10000, 15000, 20000]
+
+
+def _flat_grad(model):
+    return torch.cat([p.grad.reshape(-1) for p in model.parameters() if p.grad is not None])
+
+
+def run_one(pde: str, arm: str, seed: int, steps: int, K: int, damping: Optional[float],
+            dev, eval_data, telemetry_every: int = 50, lr: Optional[float] = None,
+            mu: Optional[float] = None) -> Dict[str, Any]:
+    """Seeding protocol (verbatim Stage 35.2.1): set_seed(seed) -> model -> schedule.
+    Identical init and identical collocation schedule across arms for a given seed."""
+    set_seed(seed)
+    model = PINNMLP(2, PDE_OUT_DIM[pde], 128, 4).to(dev)
+    opt = make_optimizer(arm, model.parameters(), damping, lr=lr, mu=mu)
+    mu_tel = MU if mu is None else mu  # extrapolation coefficient used in geometry telemetry
+    sched = build_schedule(pde, steps, K, dev)
+    ckpts = sorted(set([c for c in CHECKPOINTS if c <= steps] + [steps]))
+    curve = {}
+    comps = {}
+    e0 = evaluate(pde, model, eval_data)
+    curve[0] = e0[0]
+    tel = []
+    prev_g = None
+    status, fail_step = "OK", None
+    t0 = time.time()
+    for st in range(1, steps + 1):
+        opt.zero_grad(set_to_none=False)
+        loss = pde_loss(pde, model, sched[st - 1])
+        loss.backward()
+        g = _flat_grad(model)
+        do_tel = (st % telemetry_every == 1 and st > 1) or (st % telemetry_every == 0)
+        # Telemetry at st%50 in {0,1}; with K=20, (st-1)%K==0 marks a fresh-batch step. Tagged explicitly.
+        if do_tel and prev_g is not None:
+            theta_before = torch.cat([p.detach().reshape(-1) for p in model.parameters()])
+            gn = torch.linalg.vector_norm(g)
+            pn = torch.linalg.vector_norm(prev_g)
+            gm = (1 + mu_tel) * g - mu_tel * prev_g
+            gmn = torch.linalg.vector_norm(gm)
+            rec = {
+                "step": st,
+                "batch_boundary": int((st - 1) % K == 0),
+                "loss": loss.detach(),
+                "grad_norm": gn,
+                "cos_lag1": torch.dot(g, prev_g) / (gn * pn + 1e-30),
+                "moq_norm_ratio": gmn / (gn + 1e-30),
+                "cos_moq_raw": torch.dot(gm, g) / (gmn * gn + 1e-30),
+            }
+        if isinstance(opt, PaperSOAP):
+            opt.step(want_gain=do_tel)
+        else:
+            opt.step()
+        if do_tel and prev_g is not None:
+            theta_after = torch.cat([p.detach().reshape(-1) for p in model.parameters()])
+            rec["update_norm"] = torch.linalg.vector_norm(theta_after - theta_before)
+            rec = {k: (float(v.item()) if torch.is_tensor(v) else v) for k, v in rec.items()}
+            if isinstance(opt, PaperSOAP):
+                rec["precond_gain_max"] = opt.last_gain
+                rec["precond_aniso_max"] = opt.last_aniso
+            tel.append(rec)
+            if not (math.isfinite(rec["loss"]) and math.isfinite(rec["update_norm"])):
+                status, fail_step = "NON_FINITE", st
+                break
+            if rec["loss"] > 1e8:
+                status, fail_step = "LOSS_BLOWUP", st
+                break
+        prev_g = g.detach().clone()
+        if st in ckpts:
+            e = evaluate(pde, model, eval_data)
+            curve[st] = e[0]
+            try:
+                comps[st] = loss_components(pde, model, sched[st - 1])
+            except Exception as exc:  # diagnostics must never kill a run
+                comps[st] = {"error": repr(exc)[:200]}
+            if not math.isfinite(e[0]):
+                status, fail_step = "NON_FINITE", st
+                break
+    final = evaluate(pde, model, eval_data) if status == "OK" else (float("nan"), None, None)
+    if status == "OK" and not math.isfinite(final[0]):
+        status, fail_step = "NON_FINITE", steps
+    return {
+        "pde": pde, "arm": arm, "seed": seed, "steps": steps, "K": K, "damping": damping,
+        "lr": lr, "mu": mu,
+        "status": status, "fail_step": fail_step,
+        "rel_l2": final[0], "secondary_l2": final[1], "joint_uvp_l2": final[2],
+        "curve": {str(k): v for k, v in curve.items()}, "telemetry": tel,
+        "loss_components": {str(k): v for k, v in comps.items()},
+        "error_by_time": error_by_time(pde, model, eval_data) if status == "OK" else None,
+        "secs": round(time.time() - t0, 2),
+        "device": str(torch.cuda.get_device_name(0)) if torch.cuda.is_available() else "cpu",
+        "torch": torch.__version__,
+    }
+
+
+# =============================================================================
+# Worker entry point: python stage42_core.py <runlist.json> <worker_id> <n_workers> <out_dir/results_w<id>.jsonl>
+# =============================================================================
+def _done_keys(path: Path):
+    """Keys already completed by ANY worker (resume support). Each worker writes
+    its own results_w<i>.jsonl so concurrent appends never interleave."""
+    keys = set()
+    for f in path.parent.glob("results_w*.jsonl"):
+        for line in f.read_text().splitlines():
+            try:
+                keys.add(json.loads(line)["key"])
+            except Exception:
+                pass  # a truncated last line from a killed session is simply re-run
+    return keys
+
+
+def worker_main(runlist_path: str, wid: int, nw: int, out_path: str):
+    cfg = json.loads(Path(runlist_path).read_text())
+    runs = cfg["runs"]
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    out = Path(out_path)
+    done = _done_keys(out)
+    cache = {}
+    for i, r in enumerate(runs):
+        if i % nw != wid or r["key"] in done:
+            continue
+        if r["pde"] not in cache:
+            cache[r["pde"]] = get_eval_data(r["pde"], dev, cfg["burgers_mat"], cfg["ac_mat"])
+        try:
+            res = run_one(r["pde"], r["arm"], r["seed"], r["steps"], r["K"], r.get("damping"), dev, cache[r["pde"]],
+                          lr=r.get("lr"), mu=r.get("mu"))
+        except Exception as exc:  # record, never silently drop
+            res = {"pde": r["pde"], "arm": r["arm"], "seed": r["seed"], "steps": r["steps"], "K": r["K"],
+                   "damping": r.get("damping"), "lr": r.get("lr"), "mu": r.get("mu"), "status": "EXCEPTION", "error": repr(exc)[:500],
+                   "rel_l2": float("nan")}
+        res["key"] = r["key"]
+        res["phase"] = r["phase"]
+        with out.open("a") as f:
+            f.write(json.dumps(res) + "\n")
+        print(f"[w{wid}] {r['key']}: {res['status']} rel_l2={res.get('rel_l2')} ({res.get('secs')}s)", flush=True)
+
+
+if __name__ == "__main__":
+    worker_main(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4])

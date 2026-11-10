@@ -1,0 +1,92 @@
+[
+ {
+  "pde": "allen_cahn",
+  "mu": 0.85,
+  "moq_lr": 0.001,
+  "moq_step": 0.030446,
+  "matched_lr": 0.000668,
+  "how": "interpolated",
+  "monotone_from_lr": 0.00030000000000000014
+ },
+ {
+  "pde": "allen_cahn",
+  "mu": 0.85,
+  "moq_lr": 0.003,
+  "moq_step": 0.045878,
+  "matched_lr": 0.00145,
+  "how": "interpolated",
+  "monotone_from_lr": 0.00030000000000000014
+ },
+ {
+  "pde": "allen_cahn",
+  "mu": 0.85,
+  "moq_lr": 0.01,
+  "moq_step": 0.097334,
+  "matched_lr": 0.00489,
+  "how": "interpolated",
+  "monotone_from_lr": 0.00030000000000000014
+ },
+ {
+  "pde": "poisson",
+  "mu": 0.25,
+  "moq_lr": 0.0003,
+  "moq_step": 0.002713,
+  "matched_lr": 0.000274,
+  "how": "extrapolated_below",
+  "monotone_from_lr": 0.00030000000000000014
+ },
+ {
+  "pde": "poisson",
+  "mu": 0.25,
+  "moq_lr": 0.001,
+  "moq_step": 0.005981,
+  "matched_lr": 0.000705,
+  "how": "interpolated",
+  "monotone_from_lr": 0.00030000000000000014
+ },
+ {
+  "pde": "helmholtz",
+  "mu": 0.25,
+  "moq_lr": 0.003,
+  "moq_step": 0.027622,
+  "matched_lr": 0.00173,
+  "how": "interpolated",
+  "monotone_from_lr": 0.001
+ },
+ {
+  "pde": "helmholtz",
+  "mu": 0.25,
+  "moq_lr": 0.01,
+  "moq_step": 0.102698,
+  "matched_lr": 0.00732,
+  "how": "interpolated",
+  "monotone_from_lr": 0.001
+ },
+ {
+  "pde": "helmholtz",
+  "mu": 0.85,
+  "moq_lr": 0.01,
+  "moq_step": 0.076296,
+  "matched_lr": 0.00545,
+  "how": "interpolated",
+  "monotone_from_lr": 0.001
+ },
+ {
+  "pde": "kovasznay",
+  "mu": 0.25,
+  "moq_lr": 0.0003,
+  "moq_step": 0.025586,
+  "matched_lr": 0.0023,
+  "how": "interpolated",
+  "monotone_from_lr": 0.001
+ },
+ {
+  "pde": "kovasznay",
+  "mu": 0.25,
+  "moq_lr": 0.001,
+  "moq_step": 0.008233,
+  "matched_lr": 0.000728,
+  "how": "extrapolated_below",
+  "monotone_from_lr": 0.001
+ }
+]

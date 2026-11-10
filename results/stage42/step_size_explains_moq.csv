@@ -1,0 +1,6 @@
+pde,n,R2_lr_only,R2_step_size,R2_step_size_plus_mu,F_mu_beyond_step,p
+allen_cahn,160,0.67,0.773,0.774,0.59,0.553
+burgers,80,0.704,0.671,0.683,1.41,0.25
+helmholtz,160,0.809,0.228,0.291,6.84,0.00143
+kovasznay,80,0.748,0.55,0.591,3.74,0.0282
+poisson,160,0.643,0.649,0.65,0.26,0.769
