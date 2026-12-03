@@ -1,0 +1,142 @@
+[
+ {
+  "pde": "poisson",
+  "arm": "adam",
+  "variant": null,
+  "damping": null,
+  "paper_kw": null,
+  "lr": 0.001
+ },
+ {
+  "pde": "poisson",
+  "arm": "vyas_soap",
+  "variant": null,
+  "damping": null,
+  "paper_kw": null,
+  "lr": 0.0003
+ },
+ {
+  "pde": "poisson",
+  "arm": "vyas_soap_moq",
+  "variant": null,
+  "damping": null,
+  "paper_kw": null,
+  "lr": 0.0003
+ },
+ {
+  "pde": "poisson",
+  "arm": "P0_paper_soap",
+  "variant": null,
+  "damping": 0.1,
+  "paper_kw": null,
+  "lr": 0.001
+ },
+ {
+  "pde": "poisson",
+  "arm": "P3_paper_soap_moq",
+  "variant": "base",
+  "damping": 0.3,
+  "paper_kw": null,
+  "lr": 0.001
+ },
+ {
+  "pde": "burgers",
+  "arm": "adam",
+  "variant": null,
+  "damping": null,
+  "paper_kw": null,
+  "lr": 0.0003
+ },
+ {
+  "pde": "burgers",
+  "arm": "vyas_soap",
+  "variant": null,
+  "damping": null,
+  "paper_kw": null,
+  "lr": 0.003
+ },
+ {
+  "pde": "burgers",
+  "arm": "vyas_soap_moq",
+  "variant": null,
+  "damping": null,
+  "paper_kw": null,
+  "lr": 0.003
+ },
+ {
+  "pde": "burgers",
+  "arm": "P0_paper_soap",
+  "variant": null,
+  "damping": 0.1,
+  "paper_kw": null,
+  "lr": 0.003
+ },
+ {
+  "pde": "burgers",
+  "arm": "P3_paper_soap_moq",
+  "variant": "base",
+  "damping": 0.3,
+  "paper_kw": null,
+  "lr": 0.003
+ },
+ {
+  "pde": "burgers",
+  "arm": "P3_paper_soap_moq",
+  "variant": "F1",
+  "damping": 0.3,
+  "paper_kw": {
+   "precondition_frequency": 1
+  },
+  "lr": 0.01
+ },
+ {
+  "pde": "kovasznay01",
+  "arm": "adam",
+  "variant": null,
+  "damping": null,
+  "paper_kw": null,
+  "lr": 0.0003
+ },
+ {
+  "pde": "kovasznay01",
+  "arm": "vyas_soap",
+  "variant": null,
+  "damping": null,
+  "paper_kw": null,
+  "lr": 0.0003
+ },
+ {
+  "pde": "kovasznay01",
+  "arm": "vyas_soap_moq",
+  "variant": null,
+  "damping": null,
+  "paper_kw": null,
+  "lr": 0.0003
+ },
+ {
+  "pde": "kovasznay01",
+  "arm": "P0_paper_soap",
+  "variant": null,
+  "damping": 0.1,
+  "paper_kw": null,
+  "lr": 0.003
+ },
+ {
+  "pde": "kovasznay01",
+  "arm": "P3_paper_soap_moq",
+  "variant": "base",
+  "damping": 0.3,
+  "paper_kw": null,
+  "lr": 0.0003
+ },
+ {
+  "pde": "kovasznay01",
+  "arm": "P3_paper_soap_moq",
+  "variant": "b2_0999",
+  "damping": 0.3,
+  "paper_kw": {
+   "beta2": 0.999
+  },
+  "lr": 0.003
+ }
+]

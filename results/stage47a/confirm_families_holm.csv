@@ -1,0 +1,28 @@
+family,pde,n,wins,geo_ratio,p,p_holm,verdict
+RA1 P3-best vs standard SOAP,poisson,10,0,23.77466720585982,0.001953125,0.005859375,first worse
+RA1 P3-best vs standard SOAP,burgers,10,0,12.391055111845617,0.001953125,0.005859375,first worse
+RA1 P3-best vs standard SOAP,kovasznay01,10,0,22.836838596485897,0.001953125,0.005859375,first worse
+RA1b P3-base vs standard SOAP,poisson,10,0,23.77466720585982,0.001953125,0.005859375,first worse
+RA1b P3-base vs standard SOAP,burgers,10,0,32.74899033088656,0.001953125,0.005859375,first worse
+RA1b P3-base vs standard SOAP,kovasznay01,10,0,118.19871837301832,0.001953125,0.005859375,first worse
+RA2 P3-best vs Adam (source claim: SOAP+MoQ better),poisson,10,0,5.444488843058704,0.001953125,0.005859375,first worse
+RA2 P3-best vs Adam (source claim: SOAP+MoQ better),burgers,10,5,0.7659229738045965,0.232421875,0.232421875,n.s.
+RA2 P3-best vs Adam (source claim: SOAP+MoQ better),kovasznay01,10,2,3.119002517545841,0.037109375,0.07421875,n.s.
+RA2b P3-base vs Adam,poisson,10,0,5.444488843058704,0.001953125,0.005859375,first worse
+RA2b P3-base vs Adam,burgers,10,1,2.024299289844296,0.009765625,0.009765625,first worse
+RA2b P3-base vs Adam,kovasznay01,10,0,16.143307166556106,0.001953125,0.005859375,first worse
+RA3 P0 vs Adam (source claim: SOAP worse than Adam),poisson,10,0,128.31162609500177,0.001953125,0.005859375,first worse
+RA3 P0 vs Adam (source claim: SOAP worse than Adam),burgers,10,0,2.0185192402626098,0.001953125,0.005859375,first worse
+RA3 P0 vs Adam (source claim: SOAP worse than Adam),kovasznay01,10,0,20.145870601903688,0.001953125,0.005859375,first worse
+RA4 P3-base vs P0 (source claim: MoQ helps),poisson,10,10,0.04243176560655233,0.001953125,0.005859375,first better
+RA4 P3-base vs P0 (source claim: MoQ helps),burgers,10,6,1.002863509778056,0.8203125,1.0,n.s.
+RA4 P3-base vs P0 (source claim: MoQ helps),kovasznay01,10,4,0.801320900226106,0.76953125,1.0,n.s.
+RA4b P3-best vs P0,poisson,10,10,0.04243176560655233,0.001953125,0.005859375,first better
+RA4b P3-best vs P0,burgers,10,10,0.37944794308968277,0.001953125,0.005859375,first better
+RA4b P3-best vs P0,kovasznay01,10,9,0.1548209347304708,0.083984375,0.083984375,n.s.
+RA5 standard SOAP vs Adam,poisson,10,10,0.2290037877677119,0.001953125,0.005859375,first better
+RA5 standard SOAP vs Adam,burgers,10,10,0.06181257099505503,0.001953125,0.005859375,first better
+RA5 standard SOAP vs Adam,kovasznay01,10,10,0.13657768365651932,0.001953125,0.005859375,first better
+RA5b SOAP+MoQ vs standard SOAP,poisson,10,6,0.8269207786030938,0.556640625,1.0,n.s.
+RA5b SOAP+MoQ vs standard SOAP,burgers,10,6,0.8692827767183008,0.76953125,1.0,n.s.
+RA5b SOAP+MoQ vs standard SOAP,kovasznay01,10,9,0.7206261491628642,0.037109375,0.111328125,n.s.

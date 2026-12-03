@@ -2,7 +2,9 @@
 
 Research artifacts for **Gradient extrapolation tightens the edge of stability: an independent re-examination of momentum-accelerated SOAP for physics-informed neural networks**.
 
-This release includes the raw results, exact saved execution code, experiment lists, protocols, analysis tables and figures for Stages 39–46. It distinguishes standard eigenbasis SOAP from the reconstructed inverse-root SOAP+MoQ method. The two implementations are different algorithms.
+This release includes the raw results, exact saved execution code, experiment lists, protocols, analysis tables and figures for Stages 39–47. Stage 47 (four notebooks, 47A–47D) was added in response to reviewer comments; its protocol (`protocols/STAGE47_PROTOCOL.md`) was written before its runs. It distinguishes standard eigenbasis SOAP from the reconstructed inverse-root SOAP+MoQ method. The two implementations are different algorithms.
+
+The manuscript (PDF and LaTeX source) is in [`paper/`](paper/).
 
 ## Quick start
 
@@ -19,9 +21,13 @@ python -m pinn_stability analyse
 python -m pinn_stability smoke
 ```
 
-`analyse` regenerates all eight stages' analyses and six supplemental tables from the compressed raw records, checks all 38 included numerical tables against the saved results, then writes paired comparisons and the pooled stability regression into `outputs/reproduced/`. It needs no GPU or reference-data download. `smoke` runs three short Poisson checks on CPU; these are software checks, not new benchmark results.
+`analyse` regenerates the analyses of Stages 39–46, the four Stage 47 analyses and six supplemental tables from the compressed raw records, checks all 49 included numerical tables against the saved results, then writes paired comparisons and the pooled stability regression into `outputs/reproduced/`. It needs no GPU or reference-data download. `smoke` runs three short Poisson checks on CPU; these are software checks, not new benchmark results.
 
 Expected findings: standard SOAP wins all 50 tuned seed pairs against Adam; reconstructed P3 wins zero of 50 against standard SOAP. The pooled extrapolation regression has 105 runs, slope 1.013815182 and r² 0.991258481. Its nominal 95% slope interval is [0.995428802, 1.032201562]. Shared seeds and PDEs create dependence that this interval does not model.
+
+Stage 47 results: `archive/stage47{a,b,c,d}/` (raw records, run lists, environment), `archive/stage47/` (code, notebooks, local validation scripts), `results/stage47{a,b,c,d}/` (analysis tables) and `protocols/STAGE47_FINDINGS.md`.
+
+Post-hoc robustness checks added during review use only the archived runs. They cover dependence-aware intervals for the pooled slope, seed variability of operating points, the Kovasznay joint (u,v,p) metric and damping sensitivity. Run `python scripts/posthoc_review_checks.py` (needs numpy and scipy); it writes `outputs/posthoc_review_checks.md`. Expected: two-way cluster-bootstrap slope interval [0.993, 1.031]; slope 1.021 [0.945, 1.098] when averaged to the seven optimizer settings.
 
 ## Contents
 
@@ -62,7 +68,7 @@ Outputs go to `outputs/figures/`. Included manuscript figures and regenerated fi
 
 ## Record counts and failures
 
-The release contains 3,117 raw records: **2,912 excluding 205 smoke runs**. The 2,912 include pilots and replays; they are not 2,912 independent confirmation trials. The inventory specifies each phase. Original JSONL uses Python-style `NaN` for non-finite outcomes; Python's JSON reader accepts it. Files remain unchanged after decompression.
+The release contains 5,448 raw records: **5,047 excluding 401 smoke runs** (Stages 39–46: 2,912; Stage 47: 2,135). These include pilots, tuning runs and replays; they are not 5,047 independent confirmation trials. The inventory specifies each phase. Original JSONL uses Python-style `NaN` for non-finite outcomes; Python's JSON reader accepts it. Files remain unchanged after decompression.
 
 Descriptive medians use finite errors. Paired inference and geometric-mean ratios assign non-finite outcomes error 10. Tuned P1 on Burgers has six failures in ten runs, so its finite-run median describes four runs. Never drop failed seeds before inference. Original Stage 39 protocol prose mentions six failures; the supplied main records contain five non-finite outcomes. The manuscript and release checks use the records. Original protocols are preserved for provenance.
 

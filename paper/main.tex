@@ -1,0 +1,596 @@
+%% Springer Nature LaTeX template (sn-jnl.cls). Compile with pdfLaTeX + BibTeX in Overleaf/Prism using the
+%% official Springer Nature class and bibliography style are included alongside this file.
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+% Use a centred text block for the electronic submission copy. The supplied
+% class loads two-sided article layout and a binding offset by default.
+\geometry{twoside=false,bindingoffset=0pt,hcentering,textwidth=31pc}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage[title]{appendix}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{manyfoot}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{etoolbox}
+% The numeric Springer style uses \burl for some bibliography entries.
+\providecommand{\burl}{\url}
+\hypersetup{bookmarksdepth=2}
+\theoremstyle{thmstyleone}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{thmstylethree}
+\newtheorem{remark}{Remark}
+\raggedbottom
+% Keep pages containing only floats aligned with the normal top text edge.
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@dblfptop}{0pt}
+\makeatother
+\begin{document}
+
+\title[Gradient extrapolation and the edge of stability in PINNs]{Gradient extrapolation tightens the edge of stability: an independent re-examination of momentum-accelerated SOAP for physics-informed neural networks}
+\makeatletter
+\patchcmd{\@maketitle}{\vskip21pt}{\vskip0pt}{}{\PackageError{paper}{Title top spacing patch failed}{Check the supplied class.}}
+\patchcmd{\@maketitle}{\vskip24pt}{\vskip8pt}{}{\PackageError{paper}{Title email spacing patch failed}{Check the supplied class.}}
+\patchcmd{\@maketitle}{\vskip24pt}{\vskip8pt}{}{\PackageError{paper}{Title abstract spacing patch failed}{Check the supplied class.}}
+\makeatother
+\author*[1]{\fnm{Jeetu} \sur{Mehra}}\email{u24ai032@aid.svnit.ac.in}
+\author[1]{\fnm{Vivek} \sur{Patel}}\email{u24ai040@aid.svnit.ac.in}
+\author[1]{\fnm{Umang} \sur{Patel}}\email{u24ai041@aid.svnit.ac.in}
+\author[1]{\fnm{Priyansh} \sur{T}}\email{u24ai048@aid.svnit.ac.in}
+\author[1]{\fnm{Tanmoy} \sur{Hazra}}\email{tanmoyhazra@aid.svnit.ac.in}
+\author[1]{\fnm{Abhinav} \sur{Joshi}}\email{abhinavjoshi@aid.svnit.ac.in}
+\affil[1]{\orgdiv{Department of Artificial Intelligence}, \orgname{Sardar Vallabhbhai National Institute of Technology}, \orgaddress{\city{Surat}, \country{India}}}
+\abstract{We examine how gradient extrapolation affects the accuracy and stability of SOAP+MoQ, a structured optimizer proposed for physics-informed neural networks (PINNs). No author implementation was available, so we reconstruct the method from its published equations; our conclusions about it apply to this reconstruction, and the study is not a replication of the source experiments. Prespecified experiments on Burgers, Poisson, Kovasznay flow, Allen--Cahn and Helmholtz problems compare the reconstruction with Adam and standard SOAP; the archive contains 5,047 runs. Standard SOAP outperforms Adam in all 10 seed pairs on each PDE at tuned learning rates, and remains significantly better on every PDE with a Fourier-feature network and at constraint weights 1 and 100. On the source's three PDEs, including its Kovasznay domain and error metric, the best of eight reconstruction variants probing the settings the source leaves unspecified is still 12--24 times less accurate than standard SOAP, and it is better than Adam on none of the three PDEs. For a quadratic loss with a frozen preconditioner, we prove that extrapolation with coefficient $\mu$ divides the stability threshold of exponential-moving-average momentum by $1+2\mu$. Real training satisfies neither assumption, so we treat the factor as an approximation and test it. Across 350 extrapolation runs (10 seeds), measured preconditioned sharpness follows the prediction with log--log slope 1.012 (cluster-bootstrap 95\% CI 0.994--1.029). Switching extrapolation on or off mid-training moves sharpness by about 2.3 times (median re-settling 50--100 steps), against a predicted 2.7. The agreement is not exact: a SOAP-only sweep over $\mu$ gives slope 0.93, and plain SOAP sits far below its threshold on Burgers, where the switch has little effect. Accuracy is a separate question. Matching the step length is consistent with extrapolation's effect in 3 of 10 cells; in the 4 cells where extrapolation has a significant effect, controls that match its stability limit without extrapolating do not reproduce it; and setting the learning rate when the measured stability ratio first reaches 0.9 is 1.6--2.8 times less accurate than tuning on 4 of 5 PDEs. The threshold constrains stability; it does not determine which configuration gives the lowest solution error.}
+\keywords{Physics-informed neural networks, Second-order optimization, SOAP, Momentum acceleration, Edge of stability, Reproducibility}
+\maketitle
+\section{Introduction}\label{sec:intro}
+A physics-informed neural network (PINN) represents a PDE solution through a parametrised function and fits that function by penalising violations of the equation and its boundary or initial conditions \cite{raissi2019physics,lu2021deepxde}. The resulting optimisation problem can remain difficult even when the network can represent the solution. Studies of PINN training identify unequal gradients across loss terms, disparate kernel eigenvalues and ill-conditioning associated with differential operators \cite{wang2021gradient,wang2022ntk,krishnapriyan2021failure,rathore2024challenges}. Adam \cite{kingma2015adam} is a common baseline. Alternatives use structured curvature approximations, as in K-FAC, Shampoo and SOAP \cite{martens2015kfac,gupta2018shampoo,vyas2024soap}, or exploit natural-gradient, Gauss--Newton and quasi-Newton updates \cite{muller2023energy,jnini2024gauss,urban2025unveiling}.
+
+The SOAP+MoQ study by Priyadarsini, Boyar and Klampt \cite{priyadarsini2026moq}, presented as preliminary work at the ICLR 2026 workshop on AI and partial differential equations, combines a Kronecker-factored inverse-root update with heavy-ball velocity and the MoQ gradient extrapolation developed in earlier quasi-Newton work \cite{mahboubi2021moq,indrapriyadarsini2021}. Its extrapolated gradient is $\tilde G_t=(1+\mu)G_t-\mu G_{t-1}$. The study reports three findings that motivate our experiments: its SOAP baseline can perform worse than Adam; adding MoQ gives the smallest errors on its Burgers, Poisson and Kovasznay benchmarks; and the MoQ advantage can increase when collocation batches are reused. Table~1 of that study uses five seeds per configuration. We assess these findings within a reconstruction of its published equations, while distinguishing that reconstruction from standard SOAP.
+
+Implementation choices, tuning budgets and random seeds can materially affect a benchmark comparison \cite{henderson2018matters,bouthillier2021accounting}. Our own implementation audit provides a concrete example. Failing to transform SOAP's moments when its eigenbasis changed reversed the apparent ranking of SOAP and Adam; we withdrew the affected results (Section~\ref{sec:verification}). We therefore begin with implementation checks and paired-seed comparisons, then separate the velocity and extrapolation components of MoQ. The mechanistic question is whether extrapolation contributes a distinct accuracy benefit or changes the effective step taken by the underlying optimizer.
+
+Our contributions are:
+
+\begin{itemize}
+\item \textbf{A prespecified study of an equation-based reconstruction} of SOAP+MoQ on the paper's three PDEs and two extension PDEs (Allen--Cahn, Helmholtz). It covers a factorial decomposition of MoQ into velocity and extrapolation, learning-rate tuning, a collocation-batch-reuse sweep, eight reconstruction variants for the settings the source leaves unspecified, the source's Kovasznay domain and metric, and 20,000-step horizons (Section~\ref{sec:retest}). Because the source's code, budget and learning rates were unavailable, this is not a replication of its experiments.
+\item \textbf{Controls for MoQ on standard SOAP.} Matching the step length reproduces the effect of extrapolation in 3 of 10 cells, including both the harm and the rescue on Allen--Cahn; 2 cells go beyond step size and 5 are inconclusive. Two controls that give plain SOAP MoQ's stability limit without extrapolating do not reproduce MoQ's effect in any of the 4 cells where that effect is significant (Section~\ref{sec:standard}).
+\item \textbf{A closed-form stability threshold in a linear model.} For an exponential-moving-average (EMA) momentum optimizer with a frozen preconditioner on a quadratic loss, extrapolation with coefficient $\mu$ divides the stability threshold by exactly $1+2\mu$, and instability arises through the period-2 mode (Proposition~\ref{prop:law}). For real training the factor is an approximation (Section~\ref{sec:theory}).
+\item \textbf{Empirical and causal tests of the predicted operating point.} Across 350 extrapolation runs with 10 seeds per cell (Adam/SOAP, two momentum parameters, three extrapolation coefficients, two widths, five PDEs), measured sharpness tracks the threshold with slope $1.012$; dependence-aware intervals contain 1. Per-cell checks extend this to a Fourier-feature network and two further constraint weights. Switching extrapolation or the learning rate mid-run moves sharpness by close to the predicted factor. We report where the prediction is not met, and that using the measured stability ratio to set the learning rate does not match tuning (Section~\ref{sec:eos}).
+\item \textbf{Methodological lessons and reproducibility artifacts.} These include the moment-rotation pitfall, the effect of training budget, failure-regime contrasts, and archived protocols, code, raw results and analysis scripts intended for public release.
+\end{itemize}
+The comparison and the stability analysis answer different questions. At tuned learning rates, standard SOAP outperforms Adam on all five PDEs, whereas the reconstructed SOAP+MoQ has no consistent advantage over Adam. Extrapolation applied to standard SOAP has a problem-dependent effect on accuracy. In a linear model, however, its effect on the stability threshold follows an explicit factor, $1+2\mu$, which approximately predicts where real training operates. Section~\ref{sec:related} places these questions in the literature; Sections~\ref{sec:background}--\ref{sec:methods} define the methods, analysis and experiments. The results appear in Sections~\ref{sec:retest}--\ref{sec:eos}, followed by their interpretation and limitations.
+
+\section{Related work}\label{sec:related}
+\bmhead{Optimisation of PINNs}
+Different explanations of difficult PINN training suggest different remedies. Wang et al. analyse imbalance between loss-term gradients \cite{wang2021gradient} and disparities in neural-tangent-kernel eigenvalues \cite{wang2022ntk}. Other studies examine failure on specific PDE regimes and ill-conditioning introduced by differential operators \cite{krishnapriyan2021failure,rathore2024challenges}. Proposed responses include causal treatment of time-dependent losses \cite{wang2024causality}, changes to collocation sampling \cite{wu2023sampling}, and revised architectures or activation functions \cite{wang2024piratenets,jagtap2020adaptive}. Curvature-aware optimizers offer a further route \cite{rathore2024challenges,muller2023energy,jnini2024gauss,urban2025unveiling}. Here we hold the network and loss construction fixed to examine one optimizer modification.
+
+\bmhead{Structured preconditioning}
+K-FAC and Shampoo reduce the cost of curvature-aware updates by maintaining Kronecker-factored approximations \cite{martens2015kfac,gupta2018shampoo}. SOAP is employing
+the eigenvectors of Shampoo's factors as coordinates in which to use Adam \cite{vyas2024soap}. A basis change therefore needs a matching transformation of the optimizer
+state. However, the update labelled SOAP in the SOAP+MoQ study instead employs the damped
+inverse square roots stated in its Eq.~3 \cite{priyadarsini2026moq}. We keep these implementations separate
+throughout: standard SOAP denotes the eigenbasis Adam method. The paper
+formulation denotes the explicit inverse-root recurrence.
+
+\bmhead{Momentum and extrapolation}
+Heavy-ball momentum accumulates past updates \cite{polyak1964some}; Nesterov acceleration evaluates the gradient at a displaced point \cite{nesterov1983method}; indeed, adaptive methods such as NAdam include related momentum ideas \cite{dozat2016nadam}. In MoQ, a linear combination of successive gradients is estimating a lookahead gradient without a second gradient evaluation \cite{mahboubi2021moq,indrapriyadarsini2021}, in real-world scenarios; our experiments are separating this extrapolation from heavy-ball velocity. Our investigation concerns the stability of the resulting linear recursion.
+
+\bmhead{Edge of stability}
+For full-batch gradient descent, Cohen et al. observe that the largest Hessian eigenvalue often approaches $2/\eta$, the local stability boundary \cite{cohen2021eos}, in many respects; in fact, related work studies large-learning-rate dynamics and self-stabilisation in this regime \cite{lewkowycz2020catapult,damian2023selfstab}. For adaptive gradient methods, the relevant quantity is preconditioned sharpness rather than the raw Hessian eigenvalue, in real-world scenarios; indeed, the matching Adam threshold is $2(1+\beta_1)/((1-\beta_1)\eta)$ \cite{cohen2022adaptive}. We use that framework to obtain the change caused by gradient extrapolation and test whether PINN training operates near the changed boundary.
+
+\bmhead{Reproducibility of optimizer comparisons}
+Paired initialisations and collocation schedules are being employed by our design, separates tuning seeds from confirmation seeds, and applies multiplicity correction within the stipulated comparison families; these controls support conclusions within the tested code and training setup; they don't establish a ranking, across all PINN configurations, in actual application. Henderson et al. and Bouthillier et al. show how variability and experimental choices complicate machine-learning comparisons \cite{henderson2018matters,bouthillier2021accounting}, broadly speaking.
+
+\section{Optimizers under study}\label{sec:background}
+A PINN $u_\theta$ is trained on the loss
+
+\begin{equation}\label{eq:loss}
+\begin{aligned}\mathcal{L}(\theta)={}&\frac{1}{N_r}\sum_{i=1}^{N_r}\lVert \mathcal{R}[u_\theta](x_i)\rVert^2\\&+\frac{w_c}{N_c}\sum_{j=1}^{N_c}\lVert \mathcal{B}[u_\theta](x_j)-g(x_j)\rVert^2.\end{aligned}
+\end{equation}
+where $\mathcal{R}$ is the PDE residual operator, $\mathcal{B}$ the boundary or initial-condition operator, and $w_c=20$ in all experiments except the constraint-weight test, which uses $w_c\in\{1,100\}$.
+
+\subsection{Standard SOAP}
+For each weight-matrix gradient $G_t$, standard SOAP maintains the factors $L_t=\beta_2L_{t-1}+(1-\beta_2)G_tG_t^\top$ and $R_t=\beta_2R_{t-1}+(1-\beta_2)G_t^\top G_t$ \cite{vyas2024soap}. With eigenbases $Q_L,Q_R$, it applies Adam to $Q_L^\top G_tQ_R$. We use the port of the reference algorithm that passed our parity checks, including the first-moment transformation at a basis refresh. Unless varied explicitly, SOAP uses $\beta=(0.95,0.95)$ and refresh frequency $f=10$; Adam uses $\beta=(0.9,0.999)$. Both use $\varepsilon=10^{-8}$ and zero weight decay.
+
+\subsection{The SOAP+MoQ optimizer of Priyadarsini et al.}
+The optimizer of \cite{priyadarsini2026moq} updates the factors $A\leftarrow\beta_2A+(1-\beta_2)\tilde G\tilde G^\top$ and $B\leftarrow\beta_2B+(1-\beta_2)\tilde G^\top\tilde G$ with the extrapolated gradient, and applies
+
+\begin{equation}\label{eq:paper_precond}
+\begin{aligned}P(\tilde G_t)&=(A+\lambda I)^{-1/2}\,\tilde G_t\,(B+\lambda I)^{-1/2},\\\tilde G_t&=(1+\mu)G_t-\mu G_{t-1}.\end{aligned}
+\end{equation}
+\begin{equation}\label{eq:paper_velocity}
+V_{t+1}=\mu V_t-\eta\,P(\tilde G_t),\qquad \theta_{t+1}=\theta_t+V_{t+1},
+\end{equation}
+with $\mu=0.85$, $\beta_2=0.95$, refresh frequency $f=10$ and damping $\lambda>0$. Pilot-selected damping is $0.1$ for P0/P2 and $0.3$ for P0b/P1/P3; the sensitivity study varies these values. An author implementation was not available in the materials used for this study. We implemented Eqs.~(\ref{eq:paper_precond})--(\ref{eq:paper_velocity}) literally and verified them against an independent float64 implementation (maximum deviation $6\times10^{-15}$). To separate the components we specify four arms. P0 uses the preconditioner (\ref{eq:paper_precond}) without extrapolation or velocity; this is the paper's ``SOAP''. P1 adds velocity only, P2 adds extrapolation only, and P3 is the full SOAP+MoQ. P0b is P0 at learning rate $\eta/(1-\mu)$, which matches the asymptotic step of P1.
+
+\subsection{MoQ on standard optimizers}
+We also apply the extrapolated gradient $\tilde g_t=(1+\mu)g_t-\mu g_{t-1}$ to standard SOAP and Adam. We call these variants SOAP+MoQ and Adam+MoQ, respectively. In both, the first- and second-moment estimates receive $\tilde g_t$. This isolates extrapolation from the explicit inverse-root recurrence and additional velocity used in the reconstructed P3 method.
+
+\section{A stability law for gradient extrapolation}\label{sec:theory}
+Following the frozen-preconditioner approximation used to study adaptive stability \cite{cohen2022adaptive}, let $P$ remain fixed while the loss is locally quadratic. For a positive eigenvalue $a$ of $P^{-1/2}HP^{-1/2}$, write $c=\eta a$. Each corresponding mode obeys a scalar recursion. For EMA momentum driven by an extrapolated gradient, and with late-training bias corrections omitted, that recursion is
+
+\begin{equation}\label{eq:ema}
+\begin{aligned}m_t&=\beta_1m_{t-1}+(1-\beta_1)\,c\,\big[(1+\mu)\theta_t-\mu\theta_{t-1}\big],\\\theta_{t+1}&=\theta_t-m_t.\end{aligned}
+\end{equation}
+Adam and SOAP are of this form, with $P$ the diagonal or eigenbasis second-moment preconditioner. Setting $\mu=0$ recovers the method without extrapolation.
+
+Define the threshold
+
+\begin{equation}\label{eq:law}
+c^\ast(\beta_1,\mu)=\frac{2(1+\beta_1)}{(1-\beta_1)(1+2\mu)}.
+\end{equation}
+\begin{proposition}\label{prop:law}
+For $\beta_1\in[0,1)$, $\mu\ge0$ and $c>0$, the recursion (\ref{eq:ema}) is asymptotically stable if and only if $c<c^\ast(\beta_1,\mu)$ as defined in (\ref{eq:law}). At $c=c^\ast$ a root of the characteristic polynomial crosses the unit circle at $z=-1$, i.e.\ instability arises in the period-2 mode. Gradient extrapolation therefore divides the stability threshold of the underlying optimizer by exactly $1+2\mu$.
+\end{proposition}
+\begin{proof}
+As $m_t=\theta_t-\theta_{t+1}$, replacing $\theta_t=z^t$ into (\ref{eq:ema}) gives the characteristic polynomial $p(z)=z^2-(1+\beta_1-k(1+\mu))z+(\beta_1-k\mu)$, with $k=(1-\beta_1)c$; in fact, by the Jury criterion, a real quadratic $z^2+a_1z+a_0$ has both roots inside the unit circle iff $p(1)>0$, $p(-1)>0$ and $\lvert a_0\rvert<1$. Here $p(1)=k>0$ always. Moving on, $p(-1)=2(1+\beta_1)-k(1+2\mu)>0$ iff $c<c^\ast$. One last thing, $\lvert\beta_1-k\mu\rvert<1$ iff $k\mu<1+\beta_1$, which is implied by $p(-1)>0$ because $2\mu/(1+2\mu)<1$; and thus, $p(-1)>0$ is the binding condition. What's more, it fails first through the root $z=-1$.
+\end{proof}
+For $\mu=0$, (\ref{eq:law}) gives the known threshold of Adam-type methods \cite{cohen2022adaptive}: $c^\ast=38$ for $\beta_1=0.9$ (Adam) and $c^\ast=78$ for $\beta_1=0.95$ (SOAP). With $\mu=0.85$ these fall to $14.1$ and $28.9$. The same argument applied to the paper's heavy-ball update (\ref{eq:paper_velocity}), whose characteristic polynomial is $z^2-(1+\mu)(1-c)z+\mu(1-c)$, gives $c^\ast=2(1+\mu)/(1+2\mu)$, i.e.\ $1.37$ at $\mu=0.85$, compared with $2(1+\mu)=3.7$ without extrapolation and $2$ for plain preconditioned descent (P0).
+
+\begin{remark}\label{rem:period2}
+The factor $1+2\mu$ has a direct interpretation. Our telemetry is consistent with this (Section~\ref{sec:eos}). In the period-2 mode $\theta_{t-1}=-\theta_t$, so the extrapolated gradient equals $(1+2\mu)$ times the raw gradient: extrapolation amplifies exactly the oscillating component, and so, when an optimizer oscillates at its edge, the ratio $\lVert\tilde g_t\rVert/\lVert g_t\rVert$ should approach $1+2\mu=2.7$ for $\mu=0.85$.
+\end{remark}
+\textbf{Scope of the result.} Proposition~\ref{prop:law} is exact only for the linear model, such as a quadratic loss, a fixed Hessian, a frozen preconditioner, positive curvature and no bias correction. PINN training violates each of these. The loss is, more accurately, nonlinear, the Hessian changes along the trajectory. What's more, the preconditioner is re-estimated at every step and changes basis at every refresh, in actual application. Transferring $c^\ast$ to training is therefore an approximation, as in the adaptive edge-of-stability investigation it generalizes \cite{cohen2022adaptive}. What the threshold generates is a testable hypothesis about where training settles, not a guarantee, and on top of that, Section~\ref{sec:eos} reports both the agreement and the departures.
+
+\textbf{Prediction.} If training self-stabilises at the edge of stability, as observed for adaptive methods \cite{cohen2022adaptive}, the measured quantity $\eta\,\lambda_{\max}(P^{-1/2}HP^{-1/2})$ should settle near $c^\ast(\beta_1,\mu)$ independently of the PDE and the network. We define the stability ratio $R=\eta\lambda_{\max}(P^{-1/2}HP^{-1/2})/c^\ast$, so that $R\approx1$ at the edge. The $(1+2\mu)$ prediction for SOAP was written in our protocol before any curvature data were collected; the general form in $\beta_1$ was prespecified before the experiments that test it (Section~\ref{sec:eos}).
+
+\section{Experimental methodology}\label{sec:methods}
+\subsection{Benchmarks, model and training}
+\begin{table}[t]
+\centering
+\caption{Benchmark problems. Reference data files were checksum-verified in every run.}\label{tab:pdes}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.2cm}l@{}}
+\toprule
+PDE & Setting & Reference & Role \\
+\midrule
+Poisson & $-\Delta u=f$ on $[0,1]^2$ & analytic & paper \\
+Burgers & $u_t+uu_x=\nu u_{xx}$, $\nu=0.01/\pi$, $x\in[-1,1]$, $t\in[0,1]$ & spectral solution \cite{raissi2019physics} & paper \\
+Kovasznay & steady Navier--Stokes, $Re=40$, $[-0.5,1]\times[-0.5,1.5]$ & analytic \cite{kovasznay1948laminar} & paper$^a$ \\
+Kovasznay $[0,1]^2$ & as above, on the source study's domain $[0,1]^2$ & analytic & paper$^b$ \\
+Allen--Cahn & $u_t=10^{-4}u_{xx}+5(u-u^3)$, periodic, $t\in[0,1]$ & spectral solution & extension \\
+Helmholtz & $-(\Delta u+u)=q$, $u=\sin(\pi x)\sin(4\pi y)$ & analytic & extension \\
+\botrule
+\end{tabularx}
+\end{table}
+$^a$ Our main Kovasznay domain differs from the source study's $[0,1]^2$; we use velocity error as its primary metric and retain the joint $(u,v,p)$ error, the source study's metric. $^b$ Used in the reconstruction study (Section~\ref{sec:recon}), scored with the joint $(u,v,p)$ error as in the source. The default model is a tanh MLP with four hidden layers of width 128 and Xavier-uniform initialisation; the width experiment uses 256 units per layer. The architecture test prepends a fixed Fourier-feature embedding $\gamma(x)=[\cos(2\pi xB),\sin(2\pi xB)]$ with $B\in\mathbb{R}^{2\times64}$, $B_{ij}\sim\mathcal{N}(0,1)$ drawn from the run seed and not trained \cite{tancik2020fourier,wang2021eigenvector}, followed by the same MLP. Each training step uses 1024 collocation points and 256 boundary/initial points. A batch is reused for $K=20$ steps unless the experiment varies $K\in\{1,5,20\}$. The usual budget is 5000 steps, broadened to 20,000 in the long-horizon study, and the default learning rate is $10^{-3}$; relative $L_2$ error (rel-$L_2$) against the reference solution is assessed.
+
+\subsection{Protocol and statistics}
+Each stage has a local protocol stating its hypotheses, decision rules and assessment, with recorded departures, in actual application; and thus, we outline these rules as prespecified; they have no public registration identifier. Within a comparison, arms share the initialisation and collocation schedule for a given seed. Paired geometric-mean error ratios and seed wins are reported; exact two-sided Wilcoxon signed-rank tests \cite{wilcoxon1945individual} use paired differences in $\log_{10}$ rel-$L_2$, with Holm correction \cite{holm1979simple}, within each named family. For paired tests and geometric-mean ratios, non-finite outcomes receive rel-$L_2=10$. Descriptive medians exclude non-finite outcomes; the tables report their failure counts. Confirmation comparisons use 10 seeds. The mechanism experiments of Stages 44--46 used three seeds per cell; Stage 47 extended every Adam and standard-SOAP cell of those stages to 10 seeds, and results reported for them are the 10-seed results unless stated otherwise. The P0/P3 curvature cells and the curvature diagnostics of the architecture and constraint-weight tests use three seeds. Replays reproduce archived runs bit-for-bit across Stages 44--47, and other comparisons across stages use matching code, seeds and hardware type. Appendix~\ref{app:stages} gives the stage and seed details. Stage 47 was planned in response to reviewer comments; each of its parts was registered before that part's runs. In addition to non-finite outcomes, runs that stop because of a loss blow-up or a failed eigendecomposition count as failures. Checks computed after the experiments from existing runs are labelled post hoc (Table~\ref{tab:robust}).
+
+\subsection{Curvature diagnostics}
+We collect curvature measurements on the current training batch at 24 checkpoints. Each estimate employs 15 iterations; a shifted operator targets the opposite spectral extreme. Hessian-vector products and power iteration estimate the extreme eigenvalues of $H$ and the leading eigenvalue of $P^{-1/2}HP^{-1/2}$. The bottom-eigenvalue estimates are less reliable than the leading estimates. We get $P^{-1}$ from the optimizer state: the diagonal update scaling for Adam, its rotated match for standard SOAP, and the Kronecker inverse-root map for P0/P3, and also measure alignment between residual and constraint gradients. The diagnostic checks were:
+
+\begin{itemize}
+\item the extracted preconditioner reproduces each optimizer's real update (relative error $5\times10^{-14}$ for Adam, $3\times10^{-13}$ for P0, and $\le2.4\times10^{-3}$ for SOAP in float32);
+\item on a small float64 self-test with 600 power iterations, the top eigenvalue is agreeing with a dense eigendecomposition to roughly $4\times10^{-16}$ relative discrepancy; this doesn't establish the same precision for the 15-iteration training diagnostics;
+\item training with diagnostics is bit-identical to training without them;
+\item numerically computed thresholds are matching (\ref{eq:law}) over $\beta_1\in[0.5,0.99]$ and $\mu\in[0,0.95]$ to $5\times10^{-10}$.
+\end{itemize}
+\subsection{Implementation verification and a cautionary result}\label{sec:verification}
+A basis refresh changes the coordinates employed by SOAP's moment estimates; so, roughly 95\% of eigenvectors changed index at each refresh in the diagnostic examined here. On Poisson after 1000 steps with two seeds, the defective version gave rel-$L_2$ $0.14$--$0.16$, compared with $0.09$ for Adam and $0.025$--$0.027$ for the reference algorithm. Leaving the moments in the old basis created a major implementation error in our earlier work. We withdrew the findings based on that version. Training length also impacts the ranking, namely on Burgers, SOAP has higher error than Adam at step 250 (0.72 versus 0.47), but lower error by a factor of $13$ at step 5000. The following comparisons are using the confirmed implementations and a 5000-step budget unless stated otherwise.
+
+\section{Re-examining SOAP+MoQ}\label{sec:retest}
+\textbf{Scope of the comparison.} Every P0--P3 result concerns our reconstruction. It reproduces two qualitative findings of the source study: its inverse-root SOAP is less accurate than Adam, and adding MoQ helps most on Poisson. It does not reproduce the third: the source reports SOAP+MoQ ahead of Adam, whereas our P3 has higher error than Adam on four PDEs. Section~\ref{sec:recon} tests whether this disagreement, or the gap to standard SOAP, comes from settings the source leaves unspecified or from our Kovasznay domain. The results that do not depend on the reconstruction use standard SOAP and Adam, for which reference implementations exist: the standard-SOAP benchmark, the threshold analysis, the controls of Section~\ref{sec:standard} and the gating and switch experiments.
+
+\subsection{Accuracy on five PDEs}
+\begin{table*}[t]
+\centering
+\caption{Median finite-run rel-$L_2$ at each optimizer's own tuned learning rate (5-point grid, 2 tuning seeds; 10 fresh confirmation seeds). Parenthesised superscripts give non-finite failures out of 10, excluded from these medians but penalised in paired tests. Best per column in bold. Adam on Allen--Cahn and P0--P3 on Helmholtz do not learn satisfactorily at any tested learning rate; after extending the grid to $10^{-5}$ their re-confirmed errors are 0.969 and 1.000--1.002.}\label{tab:tuned}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xccccc@{}}
+\toprule
+Optimizer & Poisson & Burgers & Kovasznay & Allen--Cahn & Helmholtz \\
+\midrule
+Adam & 0.0031 & 0.198 & 0.0083 & 0.940 & 0.062 \\
+SOAP & 0.00046 & 0.020 & 0.00039 & \textbf{0.130} & 0.0083 \\
+SOAP+MoQ & \textbf{0.00044} & \textbf{0.013} & \textbf{0.00029} & 0.260 & \textbf{0.0059} \\
+\midrule
+Paper P0 (Eq.~3 SOAP) & 0.294 & 0.357 & 0.095 & 0.956 & 0.999 \\
+Paper P1 (+velocity) & 0.032 & 0.319$^{(6)}$ & 0.188 & 0.951 & 1.086 \\
+Paper P2 (+extrapolation) & 0.380 & 0.381$^{(2)}$ & 0.068 & 0.954$^{(1)}$ & 0.998 \\
+Paper P3 (SOAP+MoQ) & 0.012 & 0.345 & 0.278 & 0.970 & 1.084 \\
+\botrule
+\end{tabularx}
+\end{table*}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig01_stage39_benchmark.pdf}
+\caption{Rel-$L_2$ at step 5000 for five optimizers on five PDEs (learning rate $10^{-3}$; median and interquartile range over 10 seeds; log scale). Standard SOAP and SOAP+MoQ are 3--200$\times$ more accurate than the paper's P0 and P3 on every PDE.}\label{fig:benchmark}
+\end{figure}
+At separately tuned learning rates, standard SOAP has lower error than Adam in all 10 seed pairs on each of the five PDEs (Table~\ref{tab:tuned}). Its paired geometric-mean error ratios range from $0.05$ to $0.15$. The SOAP advantage is also significant in two independent fixed-learning-rate cohorts (Holm $p\le0.014$; Fig.~\ref{fig:benchmark}); in a third (seeds 500--509) it is significant on four PDEs, with Poisson not significant (Section~\ref{sec:eos}). In the 20,000-step experiment, SOAP reaches rel-$L_2=0.043$ on Allen--Cahn, while Adam remains near $0.95$ (Appendix~\ref{app:figs}). The reconstructed P3 method loses all 50 tuned-learning-rate seed comparisons with standard SOAP, with error ratios of $7.6$--$612$. Relative to Adam, P3 has higher error on Poisson, Burgers, Kovasznay and Helmholtz by factors of $1.8$--$28$; neither method learns Allen--Cahn satisfactorily in this comparison. Longer training does not consistently help P3: its Kovasznay error rises from $0.064$ at step 4000 to $0.82$ at step 15,000.
+
+\subsection{Sensitivity of the inverse-root formulation}
+The poor baseline performance reported in the source study is reproduced by its explicit inverse-root formulation. At tuned learning rates, P0 has higher error than Adam on each PDE where Adam learns; both have high error on Allen--Cahn. Single-seed pilots diverged within tens of steps when damping was $\lambda\le0.01$, and the retained paper arms required $\lambda\ge0.1$. These observations do not extend to standard SOAP, whose variants form the best-performing family in our benchmark. Nor does damping make the paper arms approximately isotropic: at the selected values, the products of square-root condition numbers range from $40$ to $2\times10^5$.
+
+\subsection{Velocity and extrapolation contributions}
+\begin{table*}[t]
+\centering
+\caption{Factorial decomposition of the paper's MoQ (paired geometric-mean error ratio; $<1$ means the first arm is better; 10 seeds, Holm-corrected; n.s.\ = not significant). Rows 1--4: learning rate $10^{-3}$; row 5: each arm at its own tuned learning rate. Helmholtz contrasts compare arms that all fail at tuned learning rates.}\label{tab:factorial}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xccccc@{}}
+\toprule
+Contrast & Poisson & Burgers & Kovasznay & Allen--Cahn & Helmholtz \\
+\midrule
+P3 vs P0 (full MoQ) & 0.036 & 0.81 & n.s. & n.s. & 1.52 \\
+P1 vs P0 (velocity) & 0.070 & n.s. & n.s. & n.s. & 1.50 \\
+P2 vs P0 (extrapolation) & 1.19 & n.s. & 2.66 & n.s. & n.s. \\
+P1 vs P0b (velocity vs matched step) & 0.064 & n.s. & n.s. & n.s. & n.s. \\
+P3 vs P1, tuned lr (extrapolation given velocity) & 0.32 & n.s. & n.s. & n.s. & n.s. \\
+\botrule
+\end{tabularx}
+\end{table*}
+For the reconstructed recurrence at learning rate $10^{-3}$, P3 reduces error relative to P0 by about $28\times$ on Poisson and $1.2\times$ on Burgers. The difference is not significant on Kovasznay or Allen--Cahn, and P3 has higher error on Helmholtz by about $1.5\times$ (Table~\ref{tab:factorial}). Only the Poisson improvement remains significant after separate learning-rate tuning. On Poisson, velocity alone gives a $14\times$ improvement and outperforms the asymptotic-step control P0b by $16\times$. Tuning P0 over $[10^{-4},10^{-2}]$ still leaves it $9\times$ worse than P1. Extrapolation alone increases error at $10^{-3}$ on Poisson ($1.19\times$) and Kovasznay ($2.66\times$). Extrapolation adds a further refinement of about $3\times$ on Poisson with velocity present and the learning rate tuned, so the clearest benefit rests on the interaction of the update components rather than on extrapolation alone, in many respects. Within the tested grid, the Poisson gain persists across the learning rates, batch-reuse factors and extrapolation coefficients, with a monotone dose response reaching $28\times$ at $\mu=0.85$, in actual application.
+
+\subsection{Dependence on collocation-batch reuse}
+\begin{table}[t]
+\centering
+\caption{MoQ gain (error without/with MoQ) versus collocation-batch reuse $K$ (larger $K$ = fewer batch refreshes). Ours: paired, 10 seeds, bold = Holm-significant. The paper's Table~2 values are shown for reference (seed count not stated, no statistical test).}\label{tab:noise}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xccc@{}}
+\toprule
+ & $K=1$ & $K=5$ & $K=20$ \\
+\midrule
+Ours, paper MoQ (P0/P3), Poisson & \textbf{30.5} & \textbf{29.5} & \textbf{28.1} \\
+Ours, paper MoQ, Burgers & \textbf{1.22} & \textbf{1.16} & \textbf{1.23} \\
+Ours, paper MoQ, Kovasznay & \textbf{3.56} & \textbf{2.66} & 1.26 \\
+\midrule
+Paper \cite{priyadarsini2026moq}, Poisson & 3.07 & 4.42 & 5.81 \\
+Paper \cite{priyadarsini2026moq}, Burgers & 1.37 & 2.08 & 4.45 \\
+Paper \cite{priyadarsini2026moq}, Navier--Stokes & 2.87 & 2.60 & 1.68 \\
+\botrule
+\end{tabularx}
+\end{table}
+The source study links some of its gains to lowered gradient noise, under the batch reuse \cite{priyadarsini2026moq}, in many respects, and our paired experiments are showing a distinct dependence, like the P0/P3 gain changes little with $K$ on Poisson and Burgers and lessens on Kovasznay (Table~\ref{tab:noise}), in actual application. Baseline errors also are changing little. The source study's ratios aren't uniformly monotone: its Burgers gain is $2.08$ at $K=5$, $1.08$ at $K=10$ and $4.45$ at $K=20$, without a reported statistical test of the trend; indeed, batch reuse changes temporal correlations between gradients as well as the frequency of resampling. These experiments therefore assess reuse directly; they do not isolate gradient-noise variance.
+
+\subsection{Extension PDEs and damping}\label{sec:damping}
+The extension problems retain the SOAP--Adam ranking: tuned median errors are 0.13 versus 0.94 on Allen--Cahn and approximately 0.008 versus 0.06 on Helmholtz. Adam does not learn Allen--Cahn satisfactorily at any tested learning rate in $[10^{-5},10^{-2}]$. The reconstructed paper optimizer also has high error on both extensions. On Helmholtz, its tested damping and learning-rate settings yield errors of at least $0.998$, close to the roughly $1.0$ error of an untrained network. The best tested Allen--Cahn setting reaches $0.88$ at $\lambda=10$, still about seven times SOAP's tuned median. Small differences among methods near unit error do not establish useful solution accuracy.
+
+\subsection{Reconstruction variants and the source's Kovasznay domain}\label{sec:recon}
+The source study does not specify the damping $\lambda$, the factor decay $\beta_2$, how often the inverse roots are recomputed, or the size below which a tensor falls back to a diagonal preconditioner. Stage 47A therefore varies each of these one at a time from our base P3: $\lambda\in\{0.1,1\}$ (base 0.3), $\beta_2\in\{0.99,0.999\}$ (base 0.95), recomputation every 1 or 100 steps (base 10), and a diagonal preconditioner for the input and output layers (matrices with a side of at most 3). It uses the three PDEs of the source study, with Kovasznay on the source's domain $[0,1]^2$ and scored with its joint $(u,v,p)$ error. Each of the eight P3 configurations was run at four learning rates in $[3\times10^{-4},10^{-2}]$, and Adam, standard SOAP, SOAP+MoQ and P0 at five in $[10^{-4},10^{-2}]$, on three tuning seeds. Each configuration's learning rate and the best P3 configuration per PDE were then selected by the Stage 40 rule. Choosing the best of 32 P3 settings favours P3. All selected configurations were then run on 10 fresh seeds (Table~\ref{tab:recon}).
+
+\begin{table*}[t]
+\centering
+\caption{Reconstruction study on the source's PDEs (Stage 47A; 10 fresh seeds at the learning rate selected on 3 tuning seeds). Median finite-run rel-$L_2$; parenthesised superscripts give failed runs out of 10, which are excluded from the medians and penalised in the paired tests. Kovasznay $[0,1]^2$ uses the source's joint $(u,v,p)$ error. P3-best is the best of eight variants for each PDE. Bottom rows: paired geometric-mean ratio and seed wins of the first arm, Holm over the three PDEs (* $p<0.05$).}\label{tab:recon}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+ & Poisson & Burgers & Kovasznay $[0,1]^2$ \\
+\midrule
+Adam & 0.0020 & 0.240 & 0.0014 \\
+Standard SOAP & 0.00053 & 0.017 & 0.00031 \\
+SOAP+MoQ & 0.00043 & 0.015 & 0.00023 \\
+P0 & 0.296 & 0.360$^{(1)}$ & 0.031 \\
+P3 (base) & 0.014 & 0.358$^{(1)}$ & 0.036 \\
+P3-best (variant) & 0.014 (base) & 0.231 (recompute every step) & 0.0027$^{(1)}$ ($\beta_2=0.999$) \\
+\midrule
+P3-best vs standard SOAP & 23.8*, 0/10 & 12.4*, 0/10 & 22.8*, 0/10 \\
+P3-best vs Adam & 5.4*, 0/10 & 0.77, 5/10 & 3.1, 2/10 \\
+P0 vs Adam & 128*, 0/10 & 2.0*, 0/10 & 20*, 0/10 \\
+Standard SOAP vs Adam & 0.23*, 10/10 & 0.062*, 10/10 & 0.14*, 10/10 \\
+\botrule
+\end{tabular}
+\end{table*}
+No reconstruction choice closes the gap to standard SOAP. The best P3 variant is $12$--$24\times$ less accurate than standard SOAP on all three PDEs and loses every seed pair. The variants differ from one another by $3.9\times$ (Burgers) to $65\times$ (Kovasznay $[0,1]^2$) on the tuning seeds, but even the best is $5.9$--$12\times$ above standard SOAP there. The source's claim that SOAP+MoQ beats Adam is not observed for any variant: P3-best is significantly worse than Adam on Poisson and not significantly different on the other two PDEs (registered outcome: mixed, since the protocol required significantly worse results on two PDEs to declare non-reproduction). The source's other two findings are reproduced on its domain: P0 is worse than Adam on all three PDEs, and P3 improves on P0 on Poisson ($0.042\times$). Our main comparison also carries over: standard SOAP beats Adam in all 30 seed pairs, and SOAP+MoQ and standard SOAP do not differ significantly on any of the three PDEs. Three limits remain. First, nine P3 variant--PDE pairs selected the smallest learning rate of their grid ($3\times10^{-4}$), so a smaller rate could help them somewhat; Stage 40 tested base P3 down to $10^{-4}$ and selected $10^{-3}$ on Poisson. Second, the Burgers P3-best variant (recomputation every step) selected the largest rate, $10^{-2}$, with tuning error still falling steeply ($0.34$, $0.29$, $0.13$ at $10^{-3}$, $3\times10^{-3}$, $10^{-2}$). A larger rate might probably make it significantly better than Adam on Burgers, and all the same, it would remain far from standard SOAP's $0.017$. Moving on, the variants change one setting at a time, so interactions between settings and implementation differences outside the eight variants, such as learning-rate grafting, aren't covered, in many respects.
+
+Our absolute errors also differ from the source's Table~1, which reports means over five seeds; on Kovasznay, the source reports $0.0137$ for Adam and $0.0082$ for SOAP+MoQ. Our Adam is reaching a median joint error of $0.0014$ and our base P3 $0.036$ on Kovasznay $[0,1]^2$, on the whole, and On Poisson, our Adam is reaching $0.0020$ against the source's $0.037$. On Burgers the two Adam errors are generally comparable ($0.24$ and $0.35$); the source's Adam errors on Poisson and Kovasznay are typically so about 10--20 times larger than ours, which indicates a shorter training budget or untuned learning rates. We couldn't check this. A shorter budget alone doesn't reverse our ranking; indeed, in the Stage 39 learning curves (learning rate $10^{-3}$, our Kovasznay domain and velocity error), P3 never has lower median error than Adam on Poisson at any checkpoint between 100 and 5000 steps. On Kovasznay it's lower only at step 250, by 1\% ($0.574$ versus $0.581$) (post hoc).
+
+\section{Step-matched tests of MoQ on standard SOAP}\label{sec:standard}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig04_stage42_mu_lr_surface.pdf}
+\caption{Rel-$L_2$ of SOAP+MoQ versus learning rate for each extrapolation coefficient $\mu$ (darker = larger $\mu$; $\mu=0$ is standard SOAP; median of 10 seeds). On Allen--Cahn the effect of MoQ reverses sign with the learning rate. Burgers and Kovasznay were run at $\mu\in\{0,0.25\}$ by design.}\label{fig:mulr}
+\end{figure*}
+The 640-run sweep varies the learning rate and $\mu$ for standard SOAP (Fig.~\ref{fig:mulr}). At $\mu=0.25$, extrapolation improves Helmholtz at three of four learning rates and is not significantly worse at the fourth; the smallest error ratio is $0.28$. Kovasznay ratios range from $0.37$ to $0.55$. The Burgers differences are not significant, and the Poisson improvement is less robust. Allen--Cahn changes direction with the learning rate: $\mu=0.85$ increases error at $10^{-3}$ and $3\times10^{-3}$ by factors of $1.47$ and $1.68$, but lowers it at $10^{-2}$ to $0.40$ of the standard-SOAP error, winning all 10 seed pairs. At that learning rate, standard SOAP has error 0.54. Exploratory telemetry suggests a possible connection to step length. For Allen--Cahn at $10^{-2}$, $\lVert\Delta\theta\rVert/\eta$ falls from 16.1 to 9.7 as $\mu$ increases from 0 to 0.85, with similar reductions at most tested settings.
+
+\begin{table*}[t]
+\centering
+\caption{Step-matched control (10 seeds per cell, Holm over cells). $r_{\mathrm{orig}}$: MoQ vs.\ standard SOAP at the same learning rate. $r_{\mathrm{step}}$: standard SOAP at the learning rate that reproduces MoQ's realised step vs.\ the same learning rate. $r_{\mathrm{resid}}$: MoQ vs.\ step-matched SOAP. Match quality 0.87--1.17 in all cells; matched learning rates were interpolated on the measured lr--step curve (extrapolated in two inconclusive cells, Appendix~\ref{app:extra}). * Holm $p<0.05$ for the step or residual contrast; the original MoQ contrasts are significant in these selected cells.}\label{tab:stepmatch}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xccc>{\raggedright\arraybackslash}p{2.1cm}@{}}
+\toprule
+Cell & $r_{\mathrm{orig}}$ & $r_{\mathrm{step}}$ & $r_{\mathrm{resid}}$ & Verdict \\
+\midrule
+Allen--Cahn, $\mu=0.85$, $\eta=10^{-3}$ & 1.47 & 1.65* & 0.89 & consistent with step \\
+Allen--Cahn, $\mu=0.85$, $\eta=3\times10^{-3}$ & 1.68 & 1.25 & 1.35 & inconclusive \\
+Allen--Cahn, $\mu=0.85$, $\eta=10^{-2}$ & 0.40 & 0.37* & 1.10 & consistent with step \\
+Poisson, $\mu=0.25$, $\eta=10^{-3}$ & 0.34 & 0.80 & 0.42 & inconclusive \\
+Helmholtz, $\mu=0.25$, $\eta=10^{-2}$ & 0.28 & 0.70 & 0.40* & beyond step size \\
+Helmholtz, $\mu=0.85$, $\eta=10^{-2}$ & 0.41 & 0.53* & 0.77 & consistent with step \\
+Kovasznay, $\mu=0.25$, $\eta=3\times10^{-4}$ & 0.55 & 2.79* & 0.20* & beyond step size \\
+\botrule
+\end{tabularx}
+\end{table*}
+We next choose standard SOAP's learning rate to match the measured step length of SOAP+MoQ (Table~\ref{tab:stepmatch}; the full set of 10 cells is in Appendix~\ref{app:extra}). The 10 cells split three ways. In three cells, matching the step reproduces the direction of the error change and leaves no significant residual difference: Allen--Cahn at $10^{-3}$ and $10^{-2}$, and Helmholtz at $\mu=0.85$. In two cells, one Helmholtz and one Kovasznay, extrapolation keeps a significant advantage over the matched control, and the Kovasznay match is employing the opposite branch of a non-monotone learning-rate--step curve, which complicates its interpretation. The remaining five cells are inconclusive. They're encompassing both Poisson cells and Allen--Cahn at $3\times10^{-3}$, whose residual ratio is $1.35$ with Holm $p=0.10$; a nonsignificant residual isn't an equivalence test, so ``consistent with step size'' is the strongest reading of the first three cells. Step length is therefore one demonstrated component of extrapolation's effect, clearest on Allen--Cahn, where it accounts for both the harm and the rescue, and isn't a broad explanation of extrapolation's effect on standard SOAP.
+
+\subsection{Stability-limit-matched controls}\label{sec:limitmatch}
+Extrapolation changes two things at once: it lowers the stability limit (Section~\ref{sec:theory}) and it changes the update direction. Step matching controls neither. We therefore gave plain SOAP the stability limit of SOAP+MoQ in two ways, without any extrapolation. The first lowers $\beta_1$ to $b=(c^\ast-2)/(c^\ast+2)$, so that $2(1+b)/(1-b)=c^\ast(0.95,\mu)$; this gives $b=0.926$ for $\mu=0.25$ and $b=0.871$ for $\mu=0.85$. The second keeps $\beta_1=0.95$ and raises the learning rate by $1+2\mu$, so that the sharpness ceiling $c^\ast/\eta$ equals MoQ's. Each control changes something else as well (momentum averaging or step size), so the two are informative only together. Twelve cells were tested with 10 seeds each: both values of $\mu$ on five PDEs at $\eta=10^{-3}$, plus the Allen--Cahn rescue cell and the Helmholtz cell that went beyond step size at $\eta=10^{-2}$.
+
+\begin{table*}[t]
+\centering
+\caption{Stability-limit-matched controls (Stage 47D; 10 seeds: 500--509 at $\eta=10^{-3}$, paired with Stages 44--47B, and 400--409 at $\eta=10^{-2}$, paired with Stage 42, so $r_{\mathrm{orig}}$ can differ from Table~\ref{tab:stepmatch}; Holm over the 12 cells for each contrast; * $p<0.05$). Only the four cells in which MoQ itself has a significant effect are shown; in the other eight, MoQ versus plain SOAP is not significant after correction. $r_{\mathrm{orig}}$: MoQ vs plain SOAP; $r_{\mathrm{dir}}$: MoQ vs the control. A significant $r_{\mathrm{dir}}$ means that matching the stability limit does not reproduce MoQ's effect.}\label{tab:limit}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+Cell & $r_{\mathrm{orig}}$ & $r_{\mathrm{dir}}$, $\beta_1$-matched & $r_{\mathrm{dir}}$, lr-matched \\
+\midrule
+Allen--Cahn, $\mu=0.85$, $\eta=10^{-3}$ & 1.37* & 1.15 & 2.64* \\
+Helmholtz, $\mu=0.25$, $\eta=10^{-3}$ & 0.72* & 0.73* & 0.75* \\
+Allen--Cahn, $\mu=0.85$, $\eta=10^{-2}$ & 0.40* & 0.34* & 0.20* \\
+Helmholtz, $\mu=0.25$, $\eta=10^{-2}$ & 0.28* & 0.28* & 0.19* \\
+\botrule
+\end{tabular}
+\end{table*}
+In none of the four cells where MoQ has a significant effect does a limit-matched control reproduce it (Table~\ref{tab:limit}). In seven of the eight cell--control pairs, MoQ remains significantly different from the control in the same direction as from plain SOAP; the eighth (Allen--Cahn at $10^{-3}$, $\beta_1$-matched) is inconclusive. A lower stability limit alone therefore does not account for MoQ's effect on accuracy. Together with Section~\ref{sec:standard}, the resolved cells point to the realised step on Allen--Cahn and to something beyond both step length and stability limit on Helmholtz. The opposite outcomes of the two controls on Allen--Cahn are consistent with this (post hoc; the controls' step lengths were not measured): MoQ's rescue there comes with a smaller realised step, whereas the lr-matched control takes larger steps. As a manipulation check, the controls' late preconditioned sharpness is within $[0.8,1.25]$ of MoQ's in 17 of 24 cases. MoQ's measured sharpness is the reference at $\eta=10^{-3}$; the prediction $c^\ast_{\mathrm{MoQ}}/\eta$ is used at $10^{-2}$, where Stage 42 recorded no curvature. The misses are the four Burgers cases, where plain SOAP stays below its edge, and three lr-matched Allen--Cahn cases at $0.72$--$0.78$. In the four resolved cells, six of eight controls pass; the two misses are lr-matched Allen--Cahn controls. For Allen--Cahn at $10^{-3}$, therefore, neither control is both valid and decisive. The analysis cannot speak to the eight cells where MoQ itself has no significant effect.
+
+\section{MoQ and the edge of stability}\label{sec:eos}
+\subsection{Operating points relative to optimizer-specific thresholds}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig06_stage44_R_trajectory.pdf}
+\caption{Median stability ratio $R=\eta\lambda_{\max}(P^{-1/2}HP^{-1/2})/c^\ast$ during training (5 PDEs, 3 seeds). The pooled trajectories approach the optimizer-specific thresholds; individual PDEs can remain below them.}\label{fig:R}
+\end{figure}
+The Stage 44 curvature experiment contains 87 runs and 2,088 diagnostic checkpoints, with no failures. Pooled trajectories approach the thresholds derived in Section~\ref{sec:theory}: Adam is near its boundary by roughly step 200, SOAP+MoQ by step 500 and standard SOAP by step 2000 (Fig.~\ref{fig:R}). Median values of $\eta\lambda_{\max}(P^{-1/2}HP^{-1/2})$ are 34.4 for Adam (threshold 38), 65.9 for SOAP (78), 30.6 for SOAP+MoQ (28.9), 1.77 for P0 (2) and 1.16 for P3 (1.37). The adaptive-method criterion, median $R\in[0.5,2]$, is met in 18 of 19 cells; standard SOAP on Burgers is the exception ($R=0.45$). Larger $R$ accompanies more alternating gradients: the pooled Spearman correlation between $\log R$ and lag-1 gradient cosine is $\rho=-0.52$. A post-hoc within-run check gives negative correlations in 47 of 57 runs (sign-test $p=8\times10^{-7}$). With extrapolation, late within-batch gradients have median cosine $-0.99$ on four PDEs, with Burgers the exception, and the norm ratio $\lVert\tilde g\rVert/\lVert g\rVert$ is approximately $2.7$. These observations agree with the period-2 argument in Remark~\ref{rem:period2}. Raw sharpness varies much more across PDEs: roughly $1.3\times10^6$ on Helmholtz and $2\times10^3$--$10^4$ elsewhere.
+
+\subsection{The law across the extrapolation coefficient}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/fig08_mu_dose.pdf}
+\caption{Operating point of SOAP versus the MoQ coefficient $\mu$ (one point per run; 5 PDEs, 10 seeds). The curve is the a-priori prediction $78/(1+2\mu)$ from Proposition~\ref{prop:law}. The low points at $\mu=0$ are standard SOAP on Burgers, which sits below its edge.}\label{fig:mu}
+\end{figure}
+For SOAP, the predicted thresholds at $\mu=0$, 0.25, 0.5 and 0.85 are 78, 52, 39 and 28.9. With 10 seeds per cell, the per-PDE medians are 68--73 (34.3 on Burgers), 50.6--53.4, 38.8--40.9 and 29.4--31.0 (Fig.~\ref{fig:mu}). All 15 cells with extrapolation satisfy the interval criterion $[0.8,1.25]c^\ast$, and the 150 runs have measured/predicted ratios of $0.89$--$1.14$. The log--log slope is $0.932$, with a PDE-cluster bootstrap interval of $[0.907,0.960]$ that excludes 1, as the three-seed data had indicated ($0.93$). The dependence on $\mu$ is therefore slightly weaker than predicted. The departure is small in absolute terms: median measured/predicted ratios are $1.01$, $1.04$ and $1.03$ at $\mu=0.25$, $0.5$ and $0.85$, broadly speaking, and the lowest runs are Burgers at $\mu=0.25$ ($0.89$--$0.92$), and with this slope, the effective factor at $\mu=0.85$ is about $2.5$ rather than $2.7$, in real-world scenarios. A plain-SOAP/MoQ operating-point ratio of $2.7$ was, for all practical purposes, also forecast by the Stage 44 protocol, and the gathered paired ratio is $2.02$ ($2.32$ without Burgers), so that prediction isn't met. Plain SOAP operates below its threshold (median $0.89$ of $c^\ast$, and $0.44$ on Burgers); whereas SOAP+MoQ operates slightly above; the theory projects the boundary, not how close an optimizer settles to it; in turn, matching the absolute MoQ threshold therefore doesn't need the ratio to match. But still, the shortfall is suggesting that the edge-of-stability assumption holds less well without extrapolation.
+
+\subsection{Testing the law across optimizers and network widths}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/fig07_universal_law.pdf}
+\caption{The MoQ stability law. Each point is one run (median over steps $\ge1000$); the horizontal position is the threshold predicted by Eq.~(\ref{eq:law}) from the optimizer's $\beta_1$ and $\mu$ alone. The 350 runs with extrapolation (Adam and SOAP; $\beta_1\in\{0.9,0.95\}$; $\mu\in\{0.25,0.5,0.85\}$; widths 128 and 256; five PDEs; 10 seeds) lie close to the identity line (ratios 0.89--1.14). Runs without extrapolation sit below their threshold; the lowest points are Burgers.}\label{fig:law}
+\end{figure}
+\begin{table*}[t]
+\centering
+\caption{Predicted threshold and measured operating point (learning rate $10^{-3}$; 50 runs per row: 5 PDEs $\times$ 10 seeds).}\label{tab:law}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xcccccc@{}}
+\toprule
+Optimizer & $\beta_1$ & $\mu$ & width & $c^\ast$ & measured (median) & per run $/c^\ast$ \\
+\midrule
+Adam+MoQ & 0.9 & 0.85 & 128 & 14.1 & 13.7 & 0.93--1.01 \\
+SOAP+MoQ & 0.9 & 0.85 & 128 & 14.1 & 14.9 & 0.97--1.13 \\
+Adam+MoQ & 0.9 & 0.5 & 128 & 19.0 & 18.5 & 0.94--1.00 \\
+SOAP+MoQ & 0.95 & 0.85 & 128 & 28.9 & 29.8 & 0.96--1.14 \\
+SOAP+MoQ & 0.95 & 0.85 & 256 & 28.9 & 30.8 & 0.99--1.14 \\
+SOAP+MoQ & 0.95 & 0.5 & 128 & 39.0 & 40.4 & 0.95--1.11 \\
+SOAP+MoQ & 0.95 & 0.25 & 128 & 52.0 & 52.5 & 0.89--1.09 \\
+\midrule
+Adam & 0.9 & 0 & 128 & 38 & 34.7 & 0.65--0.95 \\
+SOAP & 0.9 & 0 & 128 & 38 & 34.8 & 0.59--1.00 \\
+SOAP & 0.95 & 0 & 128 & 78 & 69.7 & 0.37--0.96$^b$ \\
+SOAP & 0.95 & 0 & 256 & 78 & 67.9 & 0.42--0.97$^b$ \\
+\botrule
+\end{tabularx}
+\end{table*}
+The model threshold rests on $\beta_1$ and $\mu$, without an explicit network or PDE term; this prediction is tested through the adding Adam+MoQ, SOAP with $\beta_1=0.9$, and width-256 networks, on the whole; and thus, with 10 seeds, the specified criteria are met in 10/10 Adam+MoQ cells, in 5/5 SOAP cells both with and without extrapolation at $\beta_1=0.9$, and in 5/5 and 4/5 width-256 cells with and without extrapolation, in many respects. The pooled extrapolation dataset has 350 runs at five projected thresholds between 14.1 and 52 (Fig.~\ref{fig:law}, Table~\ref{tab:law}), and regression of log measured sharpness on log predicted threshold gives slope $1.012$ and $r^2=0.991$, with an ordinary least-squares 95\% interval of $[1.002,1.022]$; that interval treats the runs as independent. However, they share 10 seeds and five PDEs, and only five separate values are taken by the regressor; and thus, individual ratios range from $0.89$ to $1.14$; the median ratio is $1.02$ with extrapolation and $0.90$ without it. $[0.994,1.029]$ are given by a two-way cluster bootstrap over PDEs and seeds; so, averaging seeds, within each optimizer--PDE cell (35 points) is giving slope $1.012$ with interval $[0.983,1.041]$; averaging to the seven optimizer settings gives $1.016$ with interval $[0.934,1.097]$; in turn, leaving out any one PDE is giving slopes from $1.006$ to $1.018$. Dependence-aware intervals are wider and include 1. The three-seed subset, analysed before Stage 47, gave the same picture (slope $1.014$; Table~\ref{tab:robust}). Seed-to-seed fluctuation of the operating point is small (coefficient of variation: median $2.2\%$, maximum $5.0\%$ over the 35 extrapolation cells). ($^b$ The low plain-SOAP values in Table~\ref{tab:law} come from Burgers at both widths.)
+
+Accuracy does not follow the same pattern as the operating point. With 10 seeds (Holm over five PDEs), Adam+MoQ at $\mu=0.85$ has higher error than Adam on Kovasznay ($6.6\times$) and Helmholtz ($1.6\times$). Its $5.2\times$ higher Poisson error, the largest effect in the earlier three-seed exploratory data, is not significant after correction ($p=0.08$), so we no longer claim it. SOAP+MoQ at $\beta_1=0.9$ has higher error than its plain counterpart on Allen--Cahn and Helmholtz. At width 256, SOAP+MoQ is better on Helmholtz ($0.81\times$) and not significantly different elsewhere. The threshold formula therefore predicts a feature of the training dynamics, not a general ranking of final solution errors.
+
+\subsection{A different architecture and other constraint weights}
+The test with the Fourier-feature network is being repeated by Stage 47C and, for the standard MLP, with constraint weights $w_c=1$ and $100$; accuracy employs five PDEs and 10 seeds; the law checks below use the curvature diagnostics, which were recorded on three seeds. With the Fourier-feature network, all ten MoQ cells (Adam+MoQ and SOAP+MoQ) lie within $[0.8,1.25]$ of their thresholds, with median ratios $0.97$ and $1.09$, and all plain cells fulfill $R\in[0.5,2]$. Seeing that this condition has only two thresholds, its log--log slope ($1.19$, bootstrap interval $[1.14,1.24]$) reflects mainly the offset between SOAP+MoQ, which sits about 9\% above its threshold, and Adam+MoQ, which sits slightly below, and isn't a test of the factor $1+2\mu$, and we report it as a departure. Pooling all Stage 47C extrapolation runs with the $w_c=20$ reference (110 runs, again only two thresholds) gives slope $1.135$ (bootstrap $[1.08,1.19]$), which also is ruling out 1 for the same reason; the accuracy ranking is equally stable. Changing the constraint weight a hundredfold leaves the MoQ operating point near its threshold, namely SOAP+MoQ cells are, within $[0.8,1.25]$ in 5/5 cases at each weight (median ratios $1.03$ and $1.05$); and thus, the plain cells meet $R\in[0.5,2]$ in 9/10 and 10/10 cases; the exception is, to be sure, standard SOAP on Burgers at $w_c=1$ ($R=0.22$). Standard SOAP has lower error than Adam on all five PDEs with the Fourier-feature network ($0.017$--$0.23\times$) and at $w_c=1$ and $100$ (Holm $p<0.05$ in every case); and thus, in the matching $w_c=20$ reference at $\eta=10^{-3}$, it's significantly better on four PDEs; on Poisson the difference isn't significant ($0.66\times$, 6/10 wins, Holm $p=0.11$). Extrapolation on standard SOAP stays problem-dependent: among these conditions it harms Allen--Cahn in every case and helps significantly only with the Fourier-feature network, on Burgers and Helmholtz; the reconstructed P3 has higher error than standard SOAP on all five PDEs at both weights ($1.9$--$618\times$).
+
+\subsection{Coordinate-gating experiments}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig09_gates.pdf}
+\caption{Gated MoQ (10 seeds). Left: operating point per run, with the predicted threshold shown as a black bar. Right: accuracy (median of 10 seeds). Extrapolating only sign-flipping coordinates (flip gate) reproduces MoQ's operating point within the prespecified tolerance. Extrapolating only coordinates whose gradient is shrinking (shrink gate) restores most of plain SOAP's budget. Neither gate matches MoQ's accuracy.}\label{fig:gates}
+\end{figure*}
+To locate the gradients responsible for the stability change, we use $\tilde g=g_t+\mu M\odot(g_t-g_{t-1})$ with an elementwise mask. The flip mask, $M=[g_tg_{t-1}<0]$, applies extrapolation only where consecutive gradients change sign. With 10 seeds, its median operating point is $30.2$, close to the MoQ prediction of $28.9$ and within tolerance on all five PDEs. This supports the period-2 interpretation in Remark~\ref{rem:period2}. The shrink mask, $M=[g_t(g_t-g_{t-1})<0]$, selects same-sign gradients whose current magnitude is smaller. It restores most of the plain-SOAP budget, with median $72.7$ and a larger operating point than MoQ in all 50 paired runs. Its threshold simulated in the scalar model is 57, so it settles closer to the plain-SOAP threshold of 78 than the linear analysis predicts (hypothesis H7a, not supported; Table~\ref{tab:hyp}). Neither gate matches MoQ's accuracy (Fig.~\ref{fig:gates}; Holm over five PDEs). The shrink gate has higher error than MoQ and than standard SOAP on Kovasznay, Allen--Cahn and Helmholtz ($1.7$--$2.7\times$), with no significant difference on Poisson and Burgers. The flip gate, which reproduces MoQ's stability budget, has higher error than MoQ on four of the five PDEs ($1.5$--$3.3\times$; Kovasznay not significant). Extrapolating the sign-flipping coordinates is therefore sufficient to reproduce MoQ's stability budget but not its accuracy.
+
+\subsection{Causal switch tests}\label{sec:switch}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig11_switches.pdf}
+\caption{Causal switches after step 2500 (Stage 47D; 5 PDEs $\times$ 5 seeds per switch). Curves: median over runs of $\lambda_{\max}(P^{-1/2}HP^{-1/2})$ divided by each run's pre-switch median. Dotted lines: predicted new levels ($1/2.7$, $2.7$, $1/2$). Right: the same without Burgers, where plain SOAP operates far below its edge (post hoc).}\label{fig:switch}
+\end{figure*}
+The previous findings are correlational, like diverse runs with distinct settings are settling at different sharpness, broadly speaking; to test the system causally, we changed one setting mid-run, after step 2500, and measured preconditioned sharpness every 50 steps from step 2000 to 3500. Switching extrapolation on ($\mu$: $0\to0.85$) should lower $\lambda_{\max}(P^{-1/2}HP^{-1/2})$ by $2.7\times$, switching it off should raise it by $2.7\times$, and doubling the learning rate should halve it, if training sits at its edge. The median fold changes are $2.27$ (SOAP, extrapolation on), $2.26$ (SOAP, off), $2.54$ (Adam, on) and $2.02$ (learning rate doubled). Sharpness re-settles within a median of 50--100 steps for every switch, and within 800 steps in every run (Fig.~\ref{fig:switch}). All three failing runs, and the single failure of the learning-rate switch, are on Burgers, whose sharpness changes little under any switch (median folds 0.98--1.34). Post hoc, a likely reason is that plain SOAP operates far below its threshold on Burgers ($R=0.44$), so the lower threshold needn't bind; without Burgers, every switch moves in the predicted direction in all runs. By the registered rule (correct direction in at least 90\% of runs and median, within $[0.7,1.3]$ of the prediction), three switches are quantitatively supported. Switching extrapolation on for SOAP isn't supported, because only 88\% of its runs are moving in the projected direction; the SOAP fold changes of about $2.3$ rather than $2.7$ fall short of the prediction. The shortfall is in the same direction as the shallower $\mu$ slope (which, fitted over $\mu\in\{0.25,0.5,0.85\}$, is suggesting about $2.5$) and as plain SOAP sitting slightly below its edge, but neither fully accounts for it.
+
+\subsection{Using the stability ratio to set the learning rate}\label{sec:controller}
+Because $R$ can be measured during training, one might use it to choose the learning rate. We tested the simplest rule. Start standard SOAP at $\eta=10^{-4}$, measure $R$ every 100 steps on the current batch, multiply $\eta$ by $1.2$ while $R<0.7$, and freeze $\eta$ once $R\ge0.9$. We compared this with standard SOAP at its tuned learning rate (Stage 40) on five PDEs with 10 seeds. The rule froze in 49 of 50 runs, at a median of step 1700 (range 1300--4100). Measuring $R$ took $14\%$ of run time on median (10--29\%). Tuning the learning rate in Stage 40 cost 10 runs per PDE (5 rates $\times$ 2 seeds), whereas each controlled run took a median of $1.13$ times as long as a run at the tuned rate. The rule was not competitive. Its error was higher than the tuned baseline on four PDEs by $1.6$--$2.8\times$ (Holm $p<0.05$), with Burgers ($1.4\times$) not significant. The learning rates it chose were 3--6 times larger than the tuned values on Poisson and Kovasznay and 2.5 times smaller on Allen--Cahn. We did not measure $R$ in the tuned runs, and plain SOAP at $\eta=10^{-3}$ already settles near its edge (median $R=0.89$). This test therefore does not show that operating near the edge is itself harmful. It shows that the learning rate at which $R$ first reaches 0.9 is not the accuracy-optimal one. This negative result agrees with the separation between stability and accuracy found throughout.
+
+\section{Discussion}\label{sec:discussion}
+\subsection{Stability and solution accuracy}
+The analysis and measurements establish the stability effect more directly than its consequences for accuracy. In the quadratic model, extrapolation amplifies the alternating mode by $1+2\mu$ and reduces the stability boundary by the same factor. The nearly opposite consecutive gradients and the observed $2.7\times$ norm ratio are consistent with this mechanism. We also observe smaller realised steps as $\mu$ increases, but have not derived that step reduction from the threshold law. The switch tests support a causal link: changing $\mu$ or the learning rate mid-run moves sharpness in the predicted direction within a median of 50--100 steps, by $2.0$--$2.5\times$ against predicted factors of $2$ and $2.7$, except on Burgers. The link to accuracy is weaker on every test. Standard SOAP on Allen--Cahn at $10^{-2}$ is below its boundary ($R=0.77$), so the improvement from MoQ cannot be described simply as preventing a threshold crossing. Controls that give plain SOAP MoQ's stability limit do not reproduce MoQ's accuracy effect in any of the four cells where that effect is significant. The flip gate reproduces MoQ's stability budget but not its accuracy. And choosing the learning rate at which $R$ first reaches 0.9 is less accurate than tuning. Step-matched controls are consistent with a step-length explanation in 3 of 10 cells and contradict it in 2. The residual advantages on Kovasznay and Helmholtz require further explanation. The reconstructed paper optimizer likewise has high errors while operating below its threshold on Allen--Cahn and Helmholtz (Stage 44 cell medians $R=0.34$--$0.77$), so exceeding the linear boundary cannot explain those failures either.
+
+\subsection{Reasons for the differing benchmark conclusions}
+The implementation being compared is the first difference from standard-SOAP benchmarks. The baseline in the source study follows its Eq.~3, reconstructed here as P0, rather than the eigenbasis Adam method \cite{priyadarsini2026moq,vyas2024soap}. Experimental choices may contribute further. The source study reports no statistical tests for the differences, several of which lie within one reported standard deviation, and its reuse results are non-monotone. Its training budget and learning rates are also unspecified, and its Adam errors on Poisson and Kovasznay are 10--20 times larger than ours. Our comparisons show that budget and learning-rate choices can change a ranking, so our absolute errors should not be treated as a direct replication of the source table. The source's Kovasznay domain and metric, and the eight reconstruction variants, do not change our conclusions (Section~\ref{sec:recon}). The relative comparisons are also supported across three cohorts, separate learning-rate tuning, the long-horizon experiment, a Fourier-feature network and two further constraint weights.
+
+\subsection{Practical recommendations}
+\begin{itemize}
+\item Use standard SOAP, with moment rotation at basis refresh, as the structured-preconditioner baseline for PINNs. Verify implementation parity against the reference code.
+\item Tune the extrapolation coefficient jointly with the learning rate. The quadratic analysis predicts $c^\ast\to c^\ast/(1+2\mu)$, but accuracy must be evaluated separately. In our sweep, $\mu=0.25$ is a useful setting to include when the base learning rate has already been tuned.
+\item Use the stability ratio $R$ as a diagnostic of where training operates, not as a replacement for learning-rate tuning; a rule that raised the learning rate until $R\ge0.9$ was less accurate than tuning in our tests.
+\item Report learning curves and use budgets long enough for rankings to stabilise. Pair seeds, test with multiplicity correction, and do not interpret contrasts between optimizers that all fail.
+\end{itemize}
+\section{Limitations}\label{sec:limitations}
+\textbf{Reconstruction.} An author implementation of the source optimizer was not available. Our reconstruction follows the published equations, and eight one-at-a-time variants probe the settings the source leaves unspecified (damping, $\beta_2$, recomputation frequency, diagonal fallback). Interactions between these settings and implementation differences outside them, such as learning-rate grafting or other velocity forms, are not covered. Nine variant--PDE pairs selected the smallest learning rate of their grid, and the Burgers P3-best variant the largest. Our P0--P3 conclusions are therefore conclusions about this family of reconstructions. Within it, the source's finding that SOAP+MoQ outperforms Adam is not observed on any PDE.
+
+\textbf{Not a replication.} The source's training budget and learning rates are unspecified, and its Adam errors on Poisson and Kovasznay are an order of magnitude above ours. We matched its PDEs, network, $\mu$, Kovasznay domain and metric, but our study tests the method under a controlled protocol and does not reproduce the source table.
+
+\textbf{Scale.} Experiments use small tanh networks: MLPs of widths 128 and 256 and one Fourier-feature network, constraint weights 1, 20 and 100, and budgets of 5000 or 20,000 steps. Residual architectures, adaptive loss weighting, other activations and longer training could change the accuracy rankings. The Fourier-feature law test has only two thresholds, so it cannot test the factor $1+2\mu$ on its own.
+
+\textbf{Seeds and dependence.} All Adam and standard-SOAP mechanism cells now have 10 seeds. The P0/P3 curvature cells, the curvature checks for the Fourier-feature network and the constraint weights (including the slope of 1.19 and the Burgers value $R=0.22$) use three, the switch tests five and the reconstruction tuning three. The 350 runs in the law test share seeds and PDEs. Dependence-aware intervals are wider than the nominal one but still rest on only seven optimizer settings.
+
+\textbf{Theory and mechanism.} The proof covers positive-curvature modes of a quadratic loss with a frozen preconditioner. Applying its threshold to a nonlinear trajectory with a changing preconditioner is an empirical approximation, and the deviations in Section~\ref{sec:eos} show that it is not exact. In particular, plain SOAP stays far below its threshold on Burgers, where the switch test fails its registered direction rule. The coordinate-gate thresholds likewise come from a scalar model. None of these stability results predicts final solution accuracy. The step-size account of extrapolation is established in only 3 of 10 step-matched cells. The stability-limit controls are interpretable only in the 4 of 12 cells where MoQ itself has a significant effect, and each control also changes another aspect of the dynamics.
+
+\section{Conclusion}\label{sec:conclusion}
+Our experiments distinguish standard SOAP, the reconstructed inverse-root method, and gradient extrapolation applied to either method. In our setting, standard SOAP outperforms Adam on the five tested PDEs at tuned learning rates, with a Fourier-feature network and at other constraint weights; the one exception we found is Poisson at the fixed rate $10^{-3}$ in one of three fixed-rate cohorts, where the difference is not significant. Our reconstruction of SOAP+MoQ is less accurate than standard SOAP in every tested variant, including on the source's Kovasznay domain and metric, and has no consistent advantage over Adam. Its clearest gain over its own baseline occurs on Poisson, where heavy-ball velocity accounts for much of the improvement. For EMA momentum in a frozen-preconditioner quadratic model, extrapolation reduces the stability threshold by $1+2\mu$. In real training this factor is an approximation. The operating points of 350 extrapolation runs lie between $0.89$ and $1.14$ times the prediction across optimizer families, parameters, widths and PDEs, and mid-run switches move sharpness by close to the predicted factor. The $\mu$ dependence for SOAP is slightly weaker than predicted. The effect of extrapolation on accuracy, however, is problem-dependent and is not explained by the lower stability limit: limit-matched controls and the flip gate do not reproduce it, and a learning-rate rule based on the stability ratio does not match tuning. Where it is resolved, it partly acts through the realised step length. Further work should explain the improvements that remain beyond step and stability matching, test the analysis on other momentum updates \cite{dozat2016nadam}, and examine whether related stability constraints are useful for methods such as Lion \cite{chen2023lion} and for non-PINN tasks.
+
+\backmatter
+\bmhead{Code and data availability}
+Code, per-run results, analysis scripts and experimental protocols are available at \url{https://github.com/PRIYANSHsvnit/Gradient_Extrapolation_in_SOAP_with_MoQ_in_PINNs.git}.
+
+\bmhead{Research transparency}
+This research received no external funding. Large language model assistants, including Claude (Anthropic) and ChatGPT (OpenAI), supported code development, analysis, manuscript drafting and editing, reference checking, and document preparation. The authors retain full responsibility for the research and final manuscript.
+
+\clearpage
+\begin{appendices}
+\renewcommand{\theHtable}{appendix.\thetable}
+\renewcommand{\theHfigure}{appendix.\thefigure}
+\renewcommand{\theHequation}{appendix.\theequation}
+\clearpage
+\section{Stages, seeds and run counts}\label{app:stages}
+\begin{table}[htbp]
+\centering
+\caption{Overview of the prespecified experimental stages (an earlier 10-seed cohort, seeds 43--52, provided the first SOAP-versus-Adam comparison). Stage 40 ran on CPU; all other stages on 2$\times$T4 GPUs. Replays established bit-identical reproduction between Stages 44--47. Stage 47 was added in response to reviewer comments, with its protocol written before its runs. Run counts exclude smoke tests.}\label{tab:stages}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.1cm}r@{}}
+\toprule
+Stage & Purpose & Seeds & Runs \\
+\midrule
+39 & Paper-faithful factorial (8 arms) & pilot 901--902; main 100--109 & 200 + 400 \\
+40 & Per-optimizer learning-rate tuning and confirmation & tuning 200--201; confirm. 300--309 & 700 \\
+41 & Batch reuse $K$, $\mu$ dose-response, 20k steps & 100--109; 100--102 & 420 \\
+42 & Learning-rate edge fix; $\mu\times$lr surface & 400--409 (+ edge re-confirmation) & 726 \\
+43 & Step-matched control; damping rescue & 400--409; damping 400--404 & 220 \\
+44 & Curvature and edge-of-stability diagnostics & 500--502 & 87 \\
+45 & $\mu$ law; gated MoQ & 500--502 & 68 \\
+46 & Generality: Adam, $\beta_1$, width & 500--502 & 91 \\
+47A & Reconstruction variants; Kovasznay on $[0,1]^2$ & tuning 600--602; confirm. 610--619 & 638 \\
+47B & Ten seeds for every Stage 44--46 cell & 503--509 (+ 2 replays) & 457 \\
+47C & Fourier-feature network; constraint weights 1 and 100 & 500--509 & 600 \\
+47D & Stability-limit controls; switches; $R$-based learning rate & 500--509; 400--409 & 440 \\
+\botrule
+\end{tabularx}
+\end{table}
+\clearpage
+\section{Additional results}\label{app:extra}
+\begin{table*}[htbp]
+\centering
+\caption{Median finite-run rel-$L_2$ at step 5000, learning rate $10^{-3}$, 10 seeds (Stage 39). Parenthesised superscripts give the number of non-finite failures out of 10; those outcomes are excluded from these descriptive medians and penalised in paired tests.}\label{tab:s39}
+\footnotesize
+\begin{tabular}{lccccc}
+\toprule
+Optimizer & Poisson & Burgers & Kovasznay & Allen--Cahn & Helmholtz \\
+\midrule
+Adam & 0.00254 & 0.345 & 0.00649 & 0.951 & 0.0988 \\
+SOAP & 0.00160 & 0.0136 & 0.00092 & 0.303 & 0.0082 \\
+SOAP+MoQ & 0.00099 & 0.0139 & 0.00060 & 0.386 & 0.0072 \\
+P0 & 0.288 & 0.426 & 0.164 & 0.956 & 1.14 \\
+P0b & 0.128$^{(2)}$ & 0.330 & 0.056 & 0.947$^{(1)}$ & 1.71$^{(1)}$ \\
+P1 & 0.0198 & 0.380 & 0.114 & 0.950$^{(1)}$ & 1.72 \\
+P2 & 0.350 & 0.438 & 0.450 & 0.952 & 1.14 \\
+P3 & 0.0108 & 0.335 & 0.082 & 0.988 & 1.73 \\
+\botrule
+\end{tabular}
+\end{table*}
+\begin{table*}[htbp]
+\centering
+\caption{All ten step-matched cells (see Table~\ref{tab:stepmatch} for definitions).}\label{tab:stepmatch_full}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xccc>{\raggedright\arraybackslash}p{2.1cm}@{}}
+\toprule
+Cell & $r_{\mathrm{orig}}$ & $r_{\mathrm{step}}$ & $r_{\mathrm{resid}}$ & Verdict \\
+\midrule
+Allen--Cahn, $\mu=0.85$, $\eta=10^{-3}$ & 1.47 & 1.65* & 0.89 & consistent with step \\
+Allen--Cahn, $\mu=0.85$, $\eta=3\times10^{-3}$ & 1.68 & 1.25 & 1.35 & inconclusive \\
+Allen--Cahn, $\mu=0.85$, $\eta=10^{-2}$ & 0.40 & 0.37* & 1.10 & consistent with step \\
+Poisson, $\mu=0.25$, $\eta=3\times10^{-4}$ & 0.34 & 1.04 & 0.33 & inconclusive \\
+Poisson, $\mu=0.25$, $\eta=10^{-3}$ & 0.34 & 0.80 & 0.42 & inconclusive \\
+Helmholtz, $\mu=0.25$, $\eta=3\times10^{-3}$ & 0.48 & 0.78 & 0.61 & inconclusive \\
+Helmholtz, $\mu=0.25$, $\eta=10^{-2}$ & 0.28 & 0.70 & 0.40* & beyond step size \\
+Helmholtz, $\mu=0.85$, $\eta=10^{-2}$ & 0.41 & 0.53* & 0.77 & consistent with step \\
+Kovasznay, $\mu=0.25$, $\eta=3\times10^{-4}$ & 0.55 & 2.79* & 0.20* & beyond step size \\
+Kovasznay, $\mu=0.25$, $\eta=10^{-3}$ & 0.37 & 0.84 & 0.44 & inconclusive \\
+\botrule
+\end{tabularx}
+\end{table*}
+\begin{table*}[htbp]
+\centering
+\caption{Outcome of the prespecified hypotheses (rows below the line: Stage 47). H1 includes four additional Allen--Cahn learning-rate cells beyond the 15 planned cells. The pooled law uses the corrected count of 105 runs, as documented in the Stage 46 findings.}\label{tab:hyp}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Hypothesis & Decision rule & Result \\
+\midrule
+Adaptive optimizers at edge (H1) & $\ge10/15$ cells with $R\in[0.5,2]$ & 18/19, supported \\
+Higher $R$ $\leftrightarrow$ oscillation (H2) & Spearman $\rho<0$, $p<0.01$ & $\rho=-0.52$, supported \\
+Standard SOAP overshoots at AC $\eta=10^{-2}$ (H3) & $R\gg1$ & $R=0.77$, not supported \\
+Negative curvature largest on Helmholtz (H4a) & descriptive & negligible everywhere, not supported \\
+Residual--BC gradient conflict (H4b) & descriptive & Burgers, AC; partly supported \\
+$(1+2\mu)$ law at $\mu=0.25,0.5$ (H5) & $\ge8/10$ cells in $[0.8,1.25]c^\ast$ & 10/10, supported \\
+Flip gate reproduces MoQ budget (H6) & $\ge4/5$ cells & 5/5, supported \\
+Shrink gate at simulated $c^\ast=57$ (H7a) & $\ge4/5$ cells in $[0.7,1.25]$ & 2/5, not supported (settles near 78) \\
+Plain/MoQ operating-point ratio $=1+2\mu$ (Stage 44) & descriptive & 2.0 vs 2.7, not met \\
+Shrink gate above MoQ (H7b) & $\ge80\%$ of pairs & 21/21, supported \\
+Adam+MoQ law (G1) & $\ge8/10$ cells & 10/10, supported \\
+SOAP $\beta_1=0.9$ (G2) & $\ge4/5$ each & 5/5 and 5/5, supported \\
+Width 256 (G3) & $\ge4/5$ each & 5/5 and 4/5, supported \\
+Pooled law & slope $\in[0.85,1.15]$ & $1.014$, supported \\
+\midrule
+47A: best P3 variant worse than SOAP (RA1) & significant on all 3 PDEs & 3/3, supported \\
+47A: source claim P3 beats Adam (RA2) & better on $\ge2/3$: reproduced; worse on $\ge2/3$: not reproduced; else mixed & better on 0, worse on 1, n.s. on 2: mixed (advantage not observed) \\
+47B: pooled law, 10 seeds (RB1) & slope $\in[0.85,1.15]$ & $1.012$, supported \\
+47B: cell criteria, 10 seeds (RB2) & as H5, G1--G3, H6 & 15/15, 10/10, 5/5 + 5/5, 5/5 + 4/5, 5/5 \\
+47B: SOAP $\mu$-sweep slope (RB2b) & expected slightly $<1$ & $0.932$ [0.907, 0.960], as expected \\
+47B: gate and Adam+MoQ accuracy (RB3) & Holm over 5 PDEs & gates worse than MoQ on 3/5 and 4/5; Adam+MoQ Poisson n.s. \\
+47C: law cells, FF and $w_c\in\{1,100\}$ (RC1) & MoQ $\ge4/5$ in $[0.8,1.25]$ & 10/10, 5/5, 5/5, supported \\
+47C: SOAP better than Adam (RC2) & $\ge4/5$ PDEs per condition & 5/5 in all three, supported \\
+47D: limit-matched controls (D1) & verdict per cell & 0 limit-consistent; 7 of 8 resolved pairs beyond the limit \\
+47D: switches (D2) & $\ge90\%$ direction, fold in $[0.7,1.3]\times$ & 3 of 4 supported; SOAP $\mu$ on: 88\%, not supported \\
+47D: $R$-based learning rate (D3) & competitive on $\ge4/5$ PDEs & 1/5, not competitive \\
+\botrule
+\end{tabularx}
+\end{table*}
+\begin{table*}[htbp]
+\centering
+\caption{Post-hoc robustness checks on the three-seed Stage 44--46 data, computed before Stage 47 from existing runs only (script and output archived with the code). Stage 47B repeats the law analysis with 10 seeds (Section~\ref{sec:eos}), and Stage 47A replaces the damping pilot with a full variant study (Section~\ref{sec:recon}). Intervals are 95\%; bootstrap intervals use 20,000 resamples.}\label{tab:robust}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Check & Data & Result \\
+\midrule
+Pooled law slope, ordinary least squares (nominal) & 105 runs & $1.014$ $[0.995,1.032]$ \\
+Pooled law, two-way cluster bootstrap (PDEs $\times$ seeds) & 105 runs & $[0.993,1.031]$ \\
+Pooled law, seeds averaged within optimizer--PDE cells & 35 cells & $1.008$ $[0.976,1.039]$ \\
+Pooled law, averaged to optimizer settings & 7 settings & $1.021$ $[0.945,1.098]$ \\
+Pooled law, leave one PDE out & 5 fits & $1.007$--$1.023$ \\
+SOAP $\mu$-sweep slope, PDE-cluster bootstrap & 45 runs & $0.934$ $[0.885,0.985]$ \\
+Seed-to-seed CV of operating point, with extrapolation & 35 cells & median $1.5\%$, max $7.3\%$ \\
+Seed-to-seed CV of operating point, all optimizers & 55 cells & median $2.4\%$, max $13.8\%$ \\
+Kovasznay, joint $(u,v,p)$ error: rank agreement with velocity error & Stages 39, 40 & Spearman $\rho=1$ (8 and 7 arms) \\
+Kovasznay joint error: SOAP vs Adam, tuned lr & 10 seeds & $0.052$, 10/10 wins, $p=0.002$ \\
+Kovasznay joint error: P3 vs standard SOAP, tuned lr & 10 seeds & $595$, 0/10 wins, $p=0.002$ \\
+P3 error spread over damping $\lambda\in\{0.1,0.3,1,3\}$ & pilot, 2 seeds & $1.3$--$4.8\times$ per PDE \\
+P3 / standard SOAP median gap, learning rate $10^{-3}$ & 10 seeds & $3.3$--$211\times$ per PDE \\
+\botrule
+\end{tabularx}
+\end{table*}
+\clearpage
+\section{Additional figures}\label{app:figs}
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig02_stage39_learning_curves.pdf}
+\caption{Median learning curves at learning rate $10^{-3}$ (10 seeds). Standard SOAP overtakes Adam between steps 250 and 1000, so short budgets give misleading rankings.}\label{fig:curves}
+\end{figure*}
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig03_stage41_long_horizon.pdf}
+\caption{20,000-step learning curves (median of 3 seeds). Standard SOAP keeps improving on Allen--Cahn and Burgers; the paper's P3 is unstable on Kovasznay.}\label{fig:long}
+\end{figure*}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig05_stage43_step_matched.pdf}
+\caption{Step-matched control for all ten cells: total MoQ effect, step-size part, and residual beyond step size (paired geometric-mean ratios, 10 seeds).}\label{fig:stepfig}
+\end{figure}
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig10_pde_profile.pdf}
+\caption{PDE-specific landscape (steps $\ge1000$). Left: raw Hessian sharpness; Helmholtz is about $200\times$ sharper than the other PDEs. Right: cosine between residual and boundary/initial-condition gradients; conflict is strongest on Burgers and Allen--Cahn, the two PDEs with the largest Adam errors in this diagnostic study.}\label{fig:profile}
+\end{figure*}
+\end{appendices}
+\clearpage
+\bibliography{references}
+\end{document}

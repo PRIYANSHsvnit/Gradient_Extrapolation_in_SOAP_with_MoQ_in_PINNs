@@ -12,7 +12,7 @@ from pinn_stability.archive import ROOT, core, rows, verify
 
 class ResearchChecks(unittest.TestCase):
     def test_archive_integrity(self):
-        self.assertEqual(verify()["non_smoke_runs"], 2912)
+        self.assertEqual(verify()["non_smoke_runs"], 5047)
 
     def test_failure_penalty_and_holm(self):
         self.assertEqual(penalized_error({"status": "NON_FINITE", "rel_l2": float("nan")}), 10.0)

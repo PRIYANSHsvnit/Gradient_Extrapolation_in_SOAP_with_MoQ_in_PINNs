@@ -1,0 +1,41 @@
+family,pde,n,wins,geo_ratio,p,p_holm,verdict
+RB3a shrink gate vs SOAP+MoQ,poisson,10,4,1.3918419113126135,0.322265625,0.322265625,n.s.
+RB3a shrink gate vs SOAP+MoQ,burgers,10,3,1.9698257834090884,0.064453125,0.12890625,n.s.
+RB3a shrink gate vs SOAP+MoQ,kovasznay,10,0,1.9552823268971506,0.001953125,0.009765625,first worse
+RB3a shrink gate vs SOAP+MoQ,allen_cahn,10,0,1.941556509429085,0.001953125,0.009765625,first worse
+RB3a shrink gate vs SOAP+MoQ,helmholtz,10,0,1.8009632471199415,0.001953125,0.009765625,first worse
+RB3b shrink gate vs standard SOAP,poisson,10,4,0.9934871550165366,1.0,1.0,n.s.
+RB3b shrink gate vs standard SOAP,burgers,10,4,1.6661840976021784,0.232421875,0.46484375,n.s.
+RB3b shrink gate vs standard SOAP,kovasznay,10,0,1.7880441706941208,0.001953125,0.009765625,first worse
+RB3b shrink gate vs standard SOAP,allen_cahn,10,0,2.6636310491314874,0.001953125,0.009765625,first worse
+RB3b shrink gate vs standard SOAP,helmholtz,10,0,1.6568892275424705,0.001953125,0.009765625,first worse
+RB3c flip gate vs SOAP+MoQ,poisson,10,2,1.7884915323855293,0.009765625,0.01953125,first worse
+RB3c flip gate vs SOAP+MoQ,burgers,10,1,3.3158200506735858,0.00390625,0.01171875,first worse
+RB3c flip gate vs SOAP+MoQ,kovasznay,10,4,1.0404737184904702,0.625,0.625,n.s.
+RB3c flip gate vs SOAP+MoQ,allen_cahn,10,0,1.9528307172009534,0.001953125,0.009765625,first worse
+RB3c flip gate vs SOAP+MoQ,helmholtz,10,0,1.5169024966222802,0.001953125,0.009765625,first worse
+RB3d Adam+MoQ(0.85) vs Adam,poisson,10,1,5.155060016322246,0.02734375,0.08203125,n.s.
+RB3d Adam+MoQ(0.85) vs Adam,burgers,10,2,1.1480153716161718,0.275390625,0.55078125,n.s.
+RB3d Adam+MoQ(0.85) vs Adam,kovasznay,10,1,6.600405642694619,0.00390625,0.01953125,first worse
+RB3d Adam+MoQ(0.85) vs Adam,allen_cahn,10,6,1.0007260788292354,1.0,1.0,n.s.
+RB3d Adam+MoQ(0.85) vs Adam,helmholtz,10,1,1.57243298612232,0.009765625,0.0390625,first worse
+RB3e Adam+MoQ(0.5) vs Adam,poisson,10,1,3.282125210993766,0.01953125,0.078125,n.s.
+RB3e Adam+MoQ(0.5) vs Adam,burgers,10,5,0.9367488420003659,1.0,1.0,n.s.
+RB3e Adam+MoQ(0.5) vs Adam,kovasznay,10,0,3.457868736179026,0.001953125,0.009765625,first worse
+RB3e Adam+MoQ(0.5) vs Adam,allen_cahn,10,5,0.9981346282593166,1.0,1.0,n.s.
+RB3e Adam+MoQ(0.5) vs Adam,helmholtz,10,1,1.3355907168004988,0.01953125,0.078125,n.s.
+"RB3f SOAP+MoQ vs SOAP, beta1 0.9",poisson,10,6,1.1475473044879791,0.921875,1.0,n.s.
+"RB3f SOAP+MoQ vs SOAP, beta1 0.9",burgers,10,5,1.0559117590401208,0.6953125,1.0,n.s.
+"RB3f SOAP+MoQ vs SOAP, beta1 0.9",kovasznay,10,7,0.7860531460517961,0.375,1.0,n.s.
+"RB3f SOAP+MoQ vs SOAP, beta1 0.9",allen_cahn,10,0,1.6027091075110944,0.001953125,0.009765625,first worse
+"RB3f SOAP+MoQ vs SOAP, beta1 0.9",helmholtz,10,0,1.306461126634885,0.001953125,0.009765625,first worse
+"RB3g SOAP+MoQ vs SOAP, width 256",poisson,10,7,0.7625253930997308,0.375,0.75,n.s.
+"RB3g SOAP+MoQ vs SOAP, width 256",burgers,10,8,0.48753735953006283,0.037109375,0.1484375,n.s.
+"RB3g SOAP+MoQ vs SOAP, width 256",kovasznay,10,5,0.9246390121513198,0.6953125,0.75,n.s.
+"RB3g SOAP+MoQ vs SOAP, width 256",allen_cahn,10,2,1.2344823313217959,0.048828125,0.1484375,n.s.
+"RB3g SOAP+MoQ vs SOAP, width 256",helmholtz,10,9,0.8098340197160593,0.00390625,0.01953125,first better
+"RB3h SOAP+MoQ vs SOAP, width 128 (reference)",poisson,10,8,0.7137931017464492,0.130859375,0.5234375,n.s.
+"RB3h SOAP+MoQ vs SOAP, width 128 (reference)",burgers,10,6,0.8458535326502777,0.625,1.0,n.s.
+"RB3h SOAP+MoQ vs SOAP, width 128 (reference)",kovasznay,10,6,0.9144685379177845,0.556640625,1.0,n.s.
+"RB3h SOAP+MoQ vs SOAP, width 128 (reference)",allen_cahn,10,0,1.3719049825208172,0.001953125,0.009765625,first worse
+"RB3h SOAP+MoQ vs SOAP, width 128 (reference)",helmholtz,10,6,0.9200016880922637,0.16015625,0.5234375,n.s.
