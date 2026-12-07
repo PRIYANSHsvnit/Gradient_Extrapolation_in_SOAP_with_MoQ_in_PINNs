@@ -131,5 +131,47 @@
       "M_D3": 100
     },
     "uncompressed_sha256": "4db2385f033f75ae1b7476757ec588c39e62123a74ec394ab7261db94aaa252a"
+  },
+  {
+    "stage": "48a",
+    "source": "stage48/kaggle_results_48a/results.jsonl",
+    "rows": 480,
+    "phases": {
+      "S_smoke": 60,
+      "M_main": 420
+    },
+    "uncompressed_sha256": "b62735d7039043c926296b85af8b4852235f9174e98e8538febec34e1ea1a7ee"
+  },
+  {
+    "stage": "48b",
+    "source": "stage48/kaggle_results_48b/results.jsonl",
+    "rows": 200,
+    "phases": {
+      "S_smoke": 30,
+      "M_P03": 70,
+      "M_D2": 100
+    },
+    "uncompressed_sha256": "0f836718dcb11c67eabd2c7e91a7e85a5aacfa6fc76e3b7c999938618b77077f"
+  },
+  {
+    "stage": "48c",
+    "source": "stage48/kaggle_results_48c/results.jsonl",
+    "rows": 275,
+    "phases": {
+      "S_smoke": 25,
+      "M_main": 250
+    },
+    "uncompressed_sha256": "d43cdfe4360d60fb2a5329a2a6e28d86561671796d3dfe5e038eb3a97aeee6de"
+  },
+  {
+    "stage": "48d",
+    "source": "stage48/kaggle_results_48d/results.jsonl",
+    "rows": 161,
+    "phases": {
+      "S_smoke": 20,
+      "L_long": 140,
+      "R_replay": 1
+    },
+    "uncompressed_sha256": "9d00a3628668296b09e5f0e6c55e846582e3560b8880f0edbad0a0ffbed2af9b"
   }
 ]

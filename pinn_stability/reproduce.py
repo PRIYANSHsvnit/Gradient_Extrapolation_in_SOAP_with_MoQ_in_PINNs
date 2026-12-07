@@ -51,6 +51,22 @@ def reproduce(output):
             if result.returncode:
                 raise RuntimeError(f"Stage 47{part} analysis failed; see stage47{part}_console.txt")
             print(f"Stage 47{part}: analysis complete", flush=True)
+        # Stage 48 (ten seeds everywhere; five new law settings): one analysis script, earlier stages as references
+        for part in "abcd":
+            source = work / "archive" / f"stage48{part}"
+            with gzip.open(source / "results.jsonl.gz", "rb") as inp, (source / "results.jsonl").open("wb") as out:
+                shutil.copyfileobj(inp, out)
+        stage48 = {"a": [raw("47c"), raw(44), raw("47b")], "b": [raw(44), raw("47d")],
+                   "c": [raw(44), raw(45), raw(46), raw("47b")], "d": [raw(41)]}
+        for part, refs in stage48.items():
+            args = [sys.executable, str(work / "archive/stage48/stage48_analysis.py"), part.upper(), raw(f"48{part}"),
+                    str(output / f"stage48{part}")] + refs
+            result = subprocess.run(args, capture_output=True, encoding="utf-8", errors="replace",
+                                    env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+            (output / f"stage48{part}_console.txt").write_text(result.stdout + result.stderr, encoding="utf-8")
+            if result.returncode:
+                raise RuntimeError(f"Stage 48{part} analysis failed; see stage48{part}_console.txt")
+            print(f"Stage 48{part}: analysis complete", flush=True)
         result = subprocess.run([sys.executable, str(work / "archive/stage44/analysis_extra.py"),
                                  str(output / "stage44/curvature_long.csv"), str(output / "stage44")],
                                 capture_output=True, encoding="utf-8", errors="replace")

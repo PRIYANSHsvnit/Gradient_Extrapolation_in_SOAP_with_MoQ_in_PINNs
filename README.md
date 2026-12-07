@@ -2,7 +2,7 @@
 
 Research artifacts for **Gradient extrapolation tightens the edge of stability: an independent re-examination of momentum-accelerated SOAP for physics-informed neural networks**.
 
-This release includes the raw results, exact saved execution code, experiment lists, protocols, analysis tables and figures for Stages 39–47. Stage 47 (four notebooks, 47A–47D) was added in response to reviewer comments; its protocol (`protocols/STAGE47_PROTOCOL.md`) was written before its runs. It distinguishes standard eigenbasis SOAP from the reconstructed inverse-root SOAP+MoQ method. The two implementations are different algorithms.
+This release includes the raw results, exact saved execution code, experiment lists, protocols, analysis tables and figures for Stages 39–48. Stages 47 (four notebooks, 47A–47D) and 48 (four notebooks, 48A–48D) were added in response to reviewer comments; their protocols (`protocols/STAGE47_PROTOCOL.md`, `protocols/STAGE48_PROTOCOL.md`) were written before their runs. It distinguishes standard eigenbasis SOAP from the reconstructed inverse-root SOAP+MoQ method. The two implementations are different algorithms.
 
 The manuscript (PDF and LaTeX source) is in [`paper/`](paper/).
 
@@ -21,11 +21,13 @@ python -m pinn_stability analyse
 python -m pinn_stability smoke
 ```
 
-`analyse` regenerates the analyses of Stages 39–46, the four Stage 47 analyses and six supplemental tables from the compressed raw records, checks all 49 included numerical tables against the saved results, then writes paired comparisons and the pooled stability regression into `outputs/reproduced/`. It needs no GPU or reference-data download. `smoke` runs three short Poisson checks on CPU; these are software checks, not new benchmark results.
+`analyse` regenerates the analyses of Stages 39–46, the four Stage 47 and four Stage 48 analyses and six supplemental tables from the compressed raw records, checks all 58 included numerical tables against the saved results, then writes paired comparisons and the pooled stability regression into `outputs/reproduced/`. It needs no GPU or reference-data download. `smoke` runs three short Poisson checks on CPU; these are software checks, not new benchmark results.
 
 Expected findings: standard SOAP wins all 50 tuned seed pairs against Adam; reconstructed P3 wins zero of 50 against standard SOAP. The pooled extrapolation regression has 105 runs, slope 1.013815182 and r² 0.991258481. Its nominal 95% slope interval is [0.995428802, 1.032201562]. Shared seeds and PDEs create dependence that this interval does not model.
 
 Stage 47 results: `archive/stage47{a,b,c,d}/` (raw records, run lists, environment), `archive/stage47/` (code, notebooks, local validation scripts), `results/stage47{a,b,c,d}/` (analysis tables) and `protocols/STAGE47_FINDINGS.md`.
+
+Stage 48 results (ten seeds for every remaining three- or five-seed mechanism result, and five new settings of the stability law whose thresholds were registered before the runs): `archive/stage48{a,b,c,d}/`, `archive/stage48/`, `results/stage48{a,b,c,d}/` and `protocols/STAGE48_FINDINGS.md`. Expected: the 12-setting law over 600 extrapolation runs has slope 1.002 (two-way cluster bootstrap [0.987, 1.015]); the five new settings alone give slope 1.000.
 
 Post-hoc robustness checks added during review use only the archived runs. They cover dependence-aware intervals for the pooled slope, seed variability of operating points, the Kovasznay joint (u,v,p) metric and damping sensitivity. Run `python scripts/posthoc_review_checks.py` (needs numpy and scipy); it writes `outputs/posthoc_review_checks.md`. Expected: two-way cluster-bootstrap slope interval [0.993, 1.031]; slope 1.021 [0.945, 1.098] when averaged to the seven optimizer settings.
 
@@ -68,15 +70,15 @@ Outputs go to `outputs/figures/`. Included manuscript figures and regenerated fi
 
 ## Record counts and failures
 
-The release contains 5,448 raw records: **5,047 excluding 401 smoke runs** (Stages 39–46: 2,912; Stage 47: 2,135). These include pilots, tuning runs and replays; they are not 5,047 independent confirmation trials. The inventory specifies each phase. Original JSONL uses Python-style `NaN` for non-finite outcomes; Python's JSON reader accepts it. Files remain unchanged after decompression.
+The release contains 6,564 raw records: **6,028 excluding 536 smoke runs** (Stages 39–46: 2,912; Stage 47: 2,135; Stage 48: 981). These include pilots, tuning runs and replays; they are not 6,028 independent confirmation trials. The inventory specifies each phase. Original JSONL uses Python-style `NaN` for non-finite outcomes; Python's JSON reader accepts it. Files remain unchanged after decompression.
 
 Descriptive medians use finite errors. Paired inference and geometric-mean ratios assign non-finite outcomes error 10. Tuned P1 on Burgers has six failures in ten runs, so its finite-run median describes four runs. Never drop failed seeds before inference. Original Stage 39 protocol prose mentions six failures; the supplied main records contain five non-finite outcomes. The manuscript and release checks use the records. Original protocols are preserved for provenance.
 
 ## Attribution and release metadata
 
-Author names, emails, journal and repository URL remain undecided. No author names or DOIs have been invented. Once the repository exists, add its URL in the manuscript's `paper/author_details.json` and rebuild the manuscript; that file is outside this public code folder. Record the final commit or archive a tagged release for a stable citation.
+Authors, affiliations and the repository URL are given in the manuscript (`paper/`). Record the final commit or archive a tagged release for a stable citation.
 
-Claude assisted earlier code, analysis and drafting; ChatGPT assisted editing, verification and release preparation. The five authors must review the code, results and final manuscript and confirm the tool history. AI-detector scores are not an authorship or originality certificate.
+Claude assisted earlier code, analysis and drafting; ChatGPT assisted editing, verification and release preparation. The seven authors must review the code, results and final manuscript and confirm the tool history. AI-detector scores are not an authorship or originality certificate.
 
 Third-party licenses are retained under `third_party/`. No blanket license has been assigned to the authors' new work; the authors can add their chosen license before public release. Do not overwrite the third-party notices.
 
