@@ -1,0 +1,608 @@
+%% Journal of Computational Science (Elsevier) submission version.
+%% Class: elsarticle (included in TeX Live / Overleaf). Compile: pdfLaTeX + BibTeX.
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{multirow}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\usepackage{lineno}
+\biboptions{sort&compress}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\journal{Journal of Computational Science}
+
+
+\usepackage{flafter}
+\setlength{\emergencystretch}{1.8em}
+\begin{document}
+\begin{frontmatter}
+\title{Supplementary material for: Gradient extrapolation tightens the edge of stability: an independent re-examination of momentum-accelerated SOAP for physics-informed neural networks}
+\author{Abhinav Joshi, Jeetu Mehra, Vivek Patel, Umang Patel, Priyansh T, Tanmoy Hazra, Anupam Shukla}
+\end{frontmatter}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+We use two comparisons throughout this supplement. In the reconstruction experiments, P0 and P3 use the same inverse-root formula. In the experiments on standard SOAP, SOAP+Ext changes the gradient supplied to the optimizer. We report these comparisons separately because the same extrapolation formula enters two different update rules.
+
+\section{Training and verification}\label{sec:methods}
+\subsection{Network, sampling and error measurement}
+\begin{table}[t]
+\centering
+\caption{Benchmark problems. Reference data files were checksum-verified in every run.}\label{tab:pdes}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.2cm}l@{}}
+\toprule
+PDE & Setting & Reference & Role \\
+\midrule
+Poisson & $-\Delta u=f$ on $[0,1]^2$ & analytic & paper \\
+Burgers & $u_t+uu_x=\nu u_{xx}$, $\nu=0.01/\pi$, $x\in[-1,1]$, $t\in[0,1]$ & spectral solution \cite{raissi2019physics} & paper \\
+Kovasznay & steady Navier--Stokes, $Re=40$, $[-0.5,1]\times[-0.5,1.5]$ & analytic \cite{kovasznay1948laminar} & paper$^a$ \\
+Kovasznay $[0,1]^2$ & as above, on the source study's domain $[0,1]^2$ & analytic & paper$^b$ \\
+Allen--Cahn & $u_t=10^{-4}u_{xx}+5(u-u^3)$, periodic, $t\in[0,1]$ & spectral solution & extension \\
+Helmholtz & $-(\Delta u+u)=q$, $u=\sin(\pi x)\sin(4\pi y)$ & analytic & extension \\
+\bottomrule
+\end{tabularx}
+\par\smallskip\raggedright\footnotesize $^a$ Our main Kovasznay domain differs from the source study's $[0,1]^2$; we use velocity error as its primary metric and retain the joint $(u,v,p)$ error, the source study's metric. $^b$ Used in the reconstruction study (Section~\ref{sec:recon}), scored with the joint $(u,v,p)$ error as in the source.
+\end{table}
+We trained a separate network for each problem in Table~\ref{tab:pdes}. The baseline was a four-hidden-layer MLP with 128 tanh units per layer and Xavier-uniform initialization. In the width experiment we doubled each hidden layer to 256 units. In the Fourier experiment we kept the original MLP and transformed its inputs with $\gamma(x)=[\cos(2\pi xB),\sin(2\pi xB)]$ \cite{tancik2020fourier,wang2021eigenvector}. The run seed determined the entries of $B\in\mathbb{R}^{2\times64}$, drawn independently from $\mathcal{N}(0,1)$. We held $B$ fixed during training.
+
+Each batch contained 1024 collocation points and 256 boundary or initial points. By default we drew a fresh batch every 20 updates and trained for 5000 steps at $\eta=10^{-3}$. The batch-reuse study compared $K=1,5,20$ updates per batch. The long runs continued to step 20,000. We measured relative $L_2$ error against the reference solution for each problem.
+
+\subsection{Protocol and statistics}
+Each experiment has a local protocol stating its hypotheses, decision rules and assessment, with recorded deviations. We describe these protocols as prespecified; they have no public registration identifier. Within a comparison, arms share the initialization and collocation schedule for a given seed. Paired geometric-mean error ratios and seed wins are reported; exact two-sided Wilcoxon signed-rank tests \cite{wilcoxon1945individual} use paired differences in $\log_{10}$ rel-$L_2$, with Holm correction \cite{holm1979simple}, within each named family. For paired tests and geometric-mean ratios, non-finite outcomes receive rel-$L_2=10$. Descriptive medians exclude non-finite outcomes; the tables report their failure counts. Confirmation comparisons use 10 seeds. The curvature, extrapolation-coefficient and generality experiments were first run with three seeds per cell; follow-up experiments extended every cell to 10 seeds, including the P0 and P3 curvature cells, the Fourier-feature network, the constraint weights, the switch tests and the 20,000-step experiment. All reported results therefore use 10 seeds, with two exceptions: learning-rate tuning runs (two or three seeds), which only select a learning rate that is then confirmed on 10 fresh seeds, and four Allen--Cahn curvature cells at learning rates $3\times10^{-3}$ and $10^{-2}$ (three seeds). Where a follow-up experiment replayed archived runs (batch reuse, extrapolation coefficient and generality), the replays reproduced them bit-for-bit (the per-step P3 variant was the exception; Section~\ref{sec:recon}), and other comparisons across experiments use matching code, seeds and hardware type. In one check, 417 of 420 runs with curvature diagnostics reproduced the archived runs without diagnostics exactly; the cause of the three differences was not identified, and the accuracy analyses use the archived runs. \ref{app:stages} gives the experiment and seed details. The follow-up experiments were planned after the first results, and each was prespecified before its runs. In addition to non-finite outcomes, runs that stop because of a loss blow-up or a failed eigendecomposition count as failures. Checks computed after the experiments from existing runs are labeled post hoc (Table~\ref{tab:robust}).
+
+\subsection{Curvature diagnostics}
+At each of 24 checkpoints we used the current batch to estimate curvature. We applied Hessian--vector products in 15 power iterations to estimate the largest eigenvalues of $H$ and $P^{-1/2}HP^{-1/2}$. A shift of the operator gave an estimate of the smallest eigenvalue of $H$. We place less weight on this last estimate because it was less reliable.
+
+The map $P^{-1}$ came from the optimizer state at that checkpoint. Adam scales each coordinate separately. Standard SOAP performs the scaling in its current eigenbasis, so we rotated the vector into that basis and transformed the result back. For P0 and P3 we used the Kronecker inverse roots. We also recorded the cosine between the gradients of the residual and constraint losses. We checked the implementation in four ways.
+
+\begin{itemize}
+\item the extracted preconditioner reproduces each optimizer's real update (relative error $5\times10^{-14}$ for Adam, $3\times10^{-13}$ for P0, and $\le2.4\times10^{-3}$ for SOAP in float32);
+\item on a small float64 self-test with 600 power iterations, the top eigenvalue agrees with a dense eigendecomposition to roughly $4\times10^{-16}$ relative error; this does not establish the same precision for the 15-iteration training diagnostics;
+\item training with diagnostics was bit-identical to training without them in the initial check; in the later 420-run replay, 417 runs matched exactly;
+\item numerically computed thresholds match main manuscript Eq.~(5) over $\beta_1\in[0.5,0.99]$ and $\mu\in[0,0.95]$ to $5\times10^{-10}$.
+\end{itemize}
+\subsection{Implementation verification and a cautionary result}\label{sec:verification}
+A basis refresh changes the coordinates used by SOAP's moment estimates; roughly 95\% of eigenvectors changed index at each refresh in the diagnostic examined here. On Poisson after 1000 steps with two seeds, the defective version gave rel-$L_2$ $0.14$--$0.16$, compared with $0.09$ for Adam and $0.025$--$0.027$ for the reference algorithm. Leaving the moments in the old basis created a major implementation error in our earlier work. We withdrew the findings based on that version. Training length also affects the ranking: on Burgers, SOAP has higher error than Adam at step 250 (0.72 versus 0.47), but lower error by a factor of $13$ at step 5000. The following comparisons use the verified implementations and a 5000-step budget unless stated otherwise.
+
+
+\section{Extended reconstruction experiments}\label{sec:retest}
+\textbf{Scope of the comparison.} Every P0--P3 result concerns our reconstruction. It reproduces two qualitative findings of the source study: its inverse-root SOAP is less accurate than Adam, and adding MoQ helps most on Poisson. It does not reproduce the third: the source reports SOAP+MoQ ahead of Adam, whereas our P3 has higher error than Adam on four PDEs. Section~\ref{sec:recon} tests whether this disagreement, or the gap to standard SOAP, comes from settings the source leaves unspecified or from our Kovasznay domain. The results that do not depend on the reconstruction use standard SOAP and Adam, for which reference implementations exist: the standard-SOAP benchmark, the threshold analysis, the controls of Section~\ref{sec:standard} and the gating and switch experiments.
+
+\subsection{Accuracy on five PDEs}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig01_stage39_benchmark.pdf}
+\caption{Rel-$L_2$ at step 5000 for five optimizers on five PDEs (learning rate $10^{-3}$; median and interquartile range over 10 seeds; log scale). Standard SOAP and SOAP+Ext are 3--200$\times$ more accurate than the paper's P0 and P3 on every PDE.}\label{fig:benchmark}
+\end{figure}
+At separately tuned learning rates, standard SOAP has lower error than Adam in all 10 seed pairs on each of the five PDEs (main manuscript Table~1). Its paired geometric-mean error ratios range from $0.05$ to $0.15$. The SOAP advantage is also significant in two independent fixed-learning-rate cohorts (Holm $p\le0.014$; Fig.~\ref{fig:benchmark}); in a third (seeds 500--509) it is significant on four PDEs, with Poisson not significant (Section~\ref{sec:eos}). In the 20,000-step experiment (10 seeds), SOAP reaches rel-$L_2=0.051$ on Allen--Cahn, while Adam remains near $0.95$ (\ref{app:figs}). At step 20,000, SOAP has lower error than Adam on four PDEs (10/10 wins each, ratios $0.05$--$0.39$); on Poisson Adam catches up and the difference is not significant ($1.13\times$, 4/10 wins). The reconstructed P3 method loses all 50 tuned-learning-rate seed comparisons with standard SOAP, with error ratios of $7.6$--$612$. Relative to Adam, P3 has higher error on Poisson, Burgers, Kovasznay and Helmholtz by factors of $1.8$--$28$; neither method learns Allen--Cahn satisfactorily in this comparison. Longer training does not consistently help P3: its median Kovasznay error rises from $0.10$ at step 4000 to $0.53$ at step 15,000, and at step 20,000 it has higher error than standard SOAP on all five PDEs (0/10 wins each).
+
+\subsection{Sensitivity of the inverse-root formulation}
+The poor baseline performance reported in the source study is reproduced by its explicit inverse-root formulation. At tuned learning rates, P0 has higher error than Adam on each PDE where Adam learns; both have high error on Allen--Cahn. Single-seed pilots diverged within tens of steps when damping was $\lambda\le0.01$, and the retained paper arms required $\lambda\ge0.1$. These observations do not extend to standard SOAP, whose variants form the best-performing family in our benchmark. Nor does damping make the paper arms approximately isotropic: at the selected values, the products of square-root condition numbers range from $40$ to $2\times10^5$.
+
+\subsection{Velocity and extrapolation contributions}
+\begin{table*}[t]
+\centering
+\caption{Contribution of each update term to relative $L_2$ error. Each entry divides the first method's error by the second's and takes the geometric mean over ten paired seeds. Rows 1--4 use $\eta=10^{-3}$. Row 5 uses separate tuning. We mark comparisons that fail the Holm test as n.s. All arms in the Helmholtz contrasts fail at their tuned rates.}\label{tab:factorial}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xccccc@{}}
+\toprule
+Contrast & Poisson & Burgers & Kovasznay & Allen--Cahn & Helmholtz \\
+\midrule
+P3 vs P0 (full MoQ) & 0.036 & 0.81 & n.s. & n.s. & 1.52 \\
+P1 vs P0 (velocity) & 0.070 & n.s. & n.s. & n.s. & 1.50 \\
+P2 vs P0 (extrapolation) & 1.19 & n.s. & 2.66 & n.s. & n.s. \\
+P1 vs P0b (velocity vs matched step) & 0.064 & n.s. & n.s. & n.s. & n.s. \\
+P3 vs P1, tuned lr (extrapolation given velocity) & 0.32 & n.s. & n.s. & n.s. & n.s. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+Poisson separates the two components of the update most clearly (Table~\ref{tab:factorial}). At $\eta=10^{-3}$, adding velocity to P0 reduced the error by a factor of 14. P1 also beat the asymptotic-step control P0b by a factor of 16. Even after tuning P0 over $[10^{-4},10^{-2}]$, its error was nine times that of P1. Adding extrapolation to P0 alone increased the error by a factor of 1.19 on Poisson and 2.66 on Kovasznay. Adding it to the velocity update gave a different result. With separate tuning, P3 had about one third of P1's error on Poisson.
+
+At the common rate $10^{-3}$ the P0/P3 error ratio was about 28 on Poisson and 1.2 on Burgers. We found no significant difference on Kovasznay or Allen--Cahn. On Helmholtz the error of P3 was about 1.5 times that of P0. Only the Poisson advantage remained significant after separate tuning. It persisted across the batch schedules and rates we tested, and grew monotonically with $\mu$ to a factor of 28 at $0.85$.
+
+\subsection{Dependence on collocation-batch reuse}
+\begin{table}[t]
+\centering
+\caption{MoQ gain (error without/with MoQ) versus collocation-batch reuse $K$ (larger $K$ = fewer batch refreshes). Ours: paired, 10 seeds, bold = Holm-significant. The paper's Table~2 values are shown for reference (seed count not stated, no statistical test).}\label{tab:noise}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xccc@{}}
+\toprule
+ & $K=1$ & $K=5$ & $K=20$ \\
+\midrule
+Ours, paper MoQ (P0/P3), Poisson & \textbf{30.5} & \textbf{29.5} & \textbf{28.1} \\
+Ours, paper MoQ, Burgers & \textbf{1.22} & \textbf{1.16} & \textbf{1.23} \\
+Ours, paper MoQ, Kovasznay & \textbf{3.56} & \textbf{2.66} & 1.26 \\
+\midrule
+Paper \cite{priyadarsini2026moq}, Poisson & 3.07 & 4.42 & 5.81 \\
+Paper \cite{priyadarsini2026moq}, Burgers & 1.37 & 2.08 & 4.45 \\
+Paper \cite{priyadarsini2026moq}, Navier--Stokes & 2.87 & 2.60 & 1.68 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Changing $K$ from 1 to 20 reduced the number of batch draws by a factor of 20. On Poisson, the P0/P3 error ratio changed from 30.5 to 28.1. On Burgers it changed from 1.22 to 1.23. Kovasznay showed a larger shift, from 3.56 to 1.26 (Table~\ref{tab:noise}). Baseline errors changed little.
+
+The source study attributes some of its gains to reduced gradient noise \cite{priyadarsini2026moq}. Its Burgers ratios fell from 2.08 at $K=5$ to 1.08 at $K=10$ and rose to 4.45 at $K=20$. The authors reported no test for a trend. Reusing a batch changes both the sampling frequency and the dependence between successive gradients. Our experiment cannot separate these effects from a change in noise variance.
+
+\subsection{Extension PDEs and damping}\label{sec:damping}
+The extension problems retain the SOAP--Adam ranking: tuned median errors are 0.13 versus 0.94 on Allen--Cahn and approximately 0.008 versus 0.06 on Helmholtz. Adam does not learn Allen--Cahn satisfactorily at any tested learning rate in $[10^{-5},10^{-2}]$. The reconstructed paper optimizer also has high error on both extensions. On Helmholtz, its tested damping and learning-rate settings yield errors of at least $0.998$, close to the roughly $1.0$ error of an untrained network. The best tested Allen--Cahn setting reaches $0.88$ at $\lambda=10$, still about seven times SOAP's tuned median. Small differences among methods near unit error do not establish useful solution accuracy.
+
+\subsection{Reconstruction variants and the source's Kovasznay domain}\label{sec:recon}
+The source study does not specify the damping $\lambda$, the factor decay $\beta_2$, how often the inverse roots are recomputed, or the size below which a tensor falls back to a diagonal preconditioner. We therefore varied each of these one at a time from our base P3: $\lambda\in\{0.1,1\}$ (base 0.3), $\beta_2\in\{0.99,0.999\}$ (base 0.95), recomputation every 1 or 100 steps (base 10), and a diagonal preconditioner for the input and output layers (matrices with a side of at most 3). It uses the three PDEs of the source study, with Kovasznay on the source's domain $[0,1]^2$ and scored with its joint $(u,v,p)$ error. Each of the eight P3 configurations was run at four learning rates in $[3\times10^{-4},10^{-2}]$, and Adam, standard SOAP, SOAP+Ext and P0 at five in $[10^{-4},10^{-2}]$, on three tuning seeds. For each configuration we selected the learning rate with the lowest median tuning error, as in the main tuning experiment, and then took the best P3 configuration for each PDE. Selecting the best of 32 P3 settings in this way favours P3. All selected configurations were then run on 10 fresh seeds (main manuscript Table~2).
+
+
+The choice of reconstruction mattered on the tuning seeds. The spread in error across variants ranged from a factor of 3.9 on Burgers to 65 on Kovasznay on $[0,1]^2$. Even the best variant had 5.9--12 times the error of standard SOAP on those seeds. On the confirmation seeds the gap grew to a factor of 12--24. Standard SOAP won each of the 30 pairs against the selected P3 variant and each of the 30 pairs against Adam. We found no significant difference between SOAP+Ext and standard SOAP on any of the three problems.
+
+Our decision rule for the comparison with Adam required a significant result in the same direction on at least two PDEs. P3-best lost to Adam on Poisson. Neither Burgers nor Kovasznay resolved the comparison, leaving the overall verdict mixed. Two other observations agreed with the source study on its domain. Adam beat P0 on all three problems, and the P3/P0 error ratio on Poisson was $0.042$.
+
+\paragraph{Where the tuning grid ended.}
+Nine variant--PDE combinations selected the lowest available rate, $3\times10^{-4}$. We cannot rule out gains below that value. In the separate main experiment, base P3 could use rates down to $10^{-4}$ and selected $10^{-3}$ on Poisson. The eight variants change one choice at a time, leaving interactions and alternatives such as learning-rate grafting untested.
+
+Burgers raised the opposite question. With inverse roots recomputed at every step, the median tuning error fell from $0.34$ to $0.29$ to $0.13$ as the rate rose from $0.001$ to $0.003$ to $0.01$. On the same three seeds we extended the grid to $0.02$, $0.03$, $0.05$ and $0.1$. The corresponding medians were $0.12$, $0.45$, $0.20$ and $0.45$. The choice between $0.02$ and $0.01$ came down to $0.117$ versus $0.127$. When we left out one tuning seed at a time and reapplied the rule to all eight rates, two subsets chose $0.01$ and one chose $0.02$ (post hoc).
+
+On the ten confirmation seeds, $0.02$ gave a median error of $0.25$. P3 won four pairs against Adam (ratio $0.84$, Holm $p=0.92$) and none against standard SOAP (ratio $13.6$, Holm $p=0.004$). Relative to P3 at $0.01$, the ratio was $1.09$ ($p=0.63$). None of the three tuning runs at $0.01$ reproduced its archived error exactly.
+
+Our absolute errors also differ from the source's Table~1, which reports means over five seeds; on Kovasznay, the source reports $0.0137$ for Adam and $0.0082$ for SOAP+MoQ. Our Adam reaches a median joint error of $0.0014$ and our base P3 $0.036$ on Kovasznay $[0,1]^2$. On Poisson, our Adam reaches $0.0020$ against the source's $0.037$. On Burgers the two Adam errors are comparable ($0.24$ and $0.35$), whereas on Poisson and Kovasznay the source's Adam errors are about 10--20 times larger than ours, which suggests a shorter training budget or untuned learning rates. We could not check this. A shorter budget alone does not reverse our ranking: in the fixed-rate learning curves (Fig.~\ref{fig:curves}; learning rate $10^{-3}$, our Kovasznay domain and velocity error), P3 never has lower median error than Adam on Poisson at any checkpoint between 100 and 5000 steps. On Kovasznay it is lower only at step 250, by 1\% ($0.574$ versus $0.581$) (post hoc).
+
+
+\paragraph{Ten-seed Burgers sensitivity analysis.}
+The three tuning seeds ranked $0.03$ poorly. On seeds 610--619 that same rate gave the lowest median, $0.203$ (Table~\ref{tab:burgcurve}). We used the archived runs at $0.01$ and $0.02$ and trained at four more rates. All runs finished. Ranking the six rates on these ten seeds gives P3 the benefit of selecting on the evaluation sample.
+
+At $0.03$, P3 beat Adam on seven seeds. The paired errors gave no evidence of an advantage after correction ($p=1$). We compared each rate with archived Adam at $0.0003$ and standard SOAP at $0.003$ using exact two-sided Wilcoxon signed-rank tests on paired log errors. Holm correction over the twelve tests gave adjusted $p$-values from $0.293$ to $1$ against Adam and $0.0234$ at every rate against SOAP. The six comparisons with SOAP share the same ten seeds.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Burgers error with inverse roots refreshed at every update. Quartiles span the middle half of the ten P3 errors. The last two columns report geometric means of paired P3-to-baseline ratios. SOAP won every pair.}\label{tab:burgcurve}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Rate & Median & Quartiles & Wins vs Adam & Adam & SOAP \\
+\midrule
+0.003 & 0.258 & 0.226--0.285 & 4/10 & 1.00 & 16.15 \\
+0.01 & 0.231 & 0.138--0.288 & 5/10 & 0.77 & 12.39 \\
+0.02 & 0.252 & 0.205--0.346 & 4/10 & 0.84 & 13.56 \\
+0.03 & 0.203 & 0.148--0.297 & 7/10 & 0.84 & 13.58 \\
+0.05 & 0.343 & 0.213--0.558 & 4/10 & 1.32 & 21.29 \\
+0.1 & 0.307 & 0.262--0.421 & 3/10 & 1.32 & 21.37 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Repeatability.}
+On seed 610 the archived P3 error at $0.01$ was $0.287$. Two runs in a later session both returned $0.052$. With deterministic algorithms enabled, two further runs agreed at $0.0716$. On seed 611 the change went the other way, from $0.137$ to $0.228$ in both repeats. We saw the same distinction between agreement within a session and disagreement across sessions for standard SOAP. Its archived error of $0.0086$ on seed 610 became $0.0357$ in both repeats. The recorded GPU model and PyTorch version were unchanged. We could not identify the source of the differences and kept all eight repeats out of the rate comparisons.
+
+\section{Matching the update length and the stability limit}\label{sec:standard}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig04_stage42_mu_lr_surface.pdf}
+\caption{Rel-$L_2$ of SOAP+Ext versus learning rate for each extrapolation coefficient $\mu$ (darker = larger $\mu$; $\mu=0$ is standard SOAP; median of 10 seeds). On Allen--Cahn the effect of extrapolation reverses sign with the learning rate. Burgers and Kovasznay were run at $\mu\in\{0,0.25\}$ by design.}\label{fig:mulr}
+\end{figure*}
+Allen--Cahn showed a reversal in the 640-run sweep (Fig.~\ref{fig:mulr}). With $\mu=0.85$, extrapolation raised the error by factors of 1.47 and 1.68 at $\eta=0.001$ and $0.003$. At $0.01$ it won all ten pairs, with an error ratio of $0.40$ and a median error of $0.54$. At this last rate, the logged update length $\lVert\Delta\theta\rVert/\eta$ fell from 16.1 to 9.7 when we increased $\mu$ from zero to 0.85.
+
+At $\mu=0.25$, Helmholtz improved at three of the four rates, with a minimum error ratio of $0.28$. In increasing order of learning rate, the Kovasznay ratios were $0.55$, $0.37$, $0.86$ and $0.85$. Only the first two were significant. For Poisson the two lowest rates both gave ratios near $0.34$, but only the first passed the adjusted test ($p=0.029$ and $0.059$). None of the Burgers differences reached significance.
+
+\begin{table*}[t]
+\centering
+\caption{Step-matched control (10 seeds per cell, Holm over cells). $r_{\mathrm{orig}}$: SOAP+Ext vs.\ standard SOAP at the same learning rate. $r_{\mathrm{step}}$: standard SOAP at the learning rate that reproduces SOAP+Ext's realized step vs.\ the same learning rate. $r_{\mathrm{resid}}$: SOAP+Ext vs.\ step-matched SOAP. Match quality 0.87--1.17 in all cells; matched learning rates were interpolated on the measured lr--step curve (extrapolated in two inconclusive cells, \ref{app:extra}). * Holm $p<0.05$ for the step or residual contrast; the original SOAP+Ext contrasts are significant in these selected cells.}\label{tab:stepmatch}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xccc>{\raggedright\arraybackslash}p{2.1cm}@{}}
+\toprule
+Cell & $r_{\mathrm{orig}}$ & $r_{\mathrm{step}}$ & $r_{\mathrm{resid}}$ & Verdict \\
+\midrule
+Allen--Cahn, $\mu=0.85$, $\eta=10^{-3}$ & 1.47 & 1.65* & 0.89 & consistent with step \\
+Allen--Cahn, $\mu=0.85$, $\eta=3\times10^{-3}$ & 1.68 & 1.25 & 1.35 & inconclusive \\
+Allen--Cahn, $\mu=0.85$, $\eta=10^{-2}$ & 0.40 & 0.37* & 1.10 & consistent with step \\
+Poisson, $\mu=0.25$, $\eta=10^{-3}$ & 0.34 & 0.80 & 0.42 & inconclusive \\
+Helmholtz, $\mu=0.25$, $\eta=10^{-2}$ & 0.28 & 0.70 & 0.40* & beyond step size \\
+Helmholtz, $\mu=0.85$, $\eta=10^{-2}$ & 0.41 & 0.53* & 0.77 & consistent with step \\
+Kovasznay, $\mu=0.25$, $\eta=3\times10^{-4}$ & 0.55 & 2.79* & 0.20* & beyond step size \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+Could we reproduce the reversal on Allen--Cahn simply by changing the rate of plain SOAP? We chose the rate that matched the step length measured for SOAP+Ext. At $\eta=10^{-3}$ the matched control raised the error by a factor of 1.65. At $10^{-2}$ it reduced the error to $0.37$ of its original value (Table~\ref{tab:stepmatch}). The residual ratios were $0.89$ and $1.10$. Neither differed significantly from one. Helmholtz at $\mu=0.85$ also met this criterion. The three results are consistent with a step-length explanation, although the tests cannot establish equivalence.
+
+SOAP+Ext beat the matched control significantly in two cases. The residual ratios were $0.40$ on Helmholtz and $0.20$ on Kovasznay. For Kovasznay, two branches of the rate--step curve gave similar step lengths. The control used the opposite branch, which complicates the comparison.
+
+The other five comparisons remained unresolved (Table~\ref{tab:stepmatch_full}). Residual ratios were $0.33$ and $0.42$ on Poisson, $0.61$ on Helmholtz at $\mu=0.25$ and $\eta=0.003$, $0.44$ on Kovasznay at $0.001$, and $1.35$ on Allen--Cahn at $0.003$ (Holm $p=0.10$).
+
+\subsection{Stability-limit-matched controls}\label{sec:limitmatch}
+Extrapolation changes two things at once: it lowers the stability limit (main manuscript Section~4) and it changes the update direction. Step matching controls neither. We therefore gave plain SOAP the stability limit of SOAP+Ext in two ways, without any extrapolation. The first lowers $\beta_1$ to $b=(c^\ast-2)/(c^\ast+2)$, so that $2(1+b)/(1-b)=c^\ast(0.95,\mu)$; this gives $b=0.926$ for $\mu=0.25$ and $b=0.871$ for $\mu=0.85$. The second keeps $\beta_1=0.95$ and raises the learning rate by $1+2\mu$, so that the sharpness ceiling $c^\ast/\eta$ equals SOAP+Ext's. Each control changes something else as well (momentum averaging or step size), so the two are informative only together. Twelve cells were tested with 10 seeds each: both values of $\mu$ on five PDEs at $\eta=10^{-3}$, plus the Allen--Cahn rescue cell and the Helmholtz cell that went beyond step size at $\eta=10^{-2}$.
+
+\begin{table*}[t]
+\centering
+\caption{Matching the stability limit. We show the four settings in which SOAP+Ext differed significantly from plain SOAP after Holm correction over all twelve settings per contrast. The denominator is plain SOAP for $r_{\mathrm{orig}}$ and the matched control for $r_{\mathrm{dir}}$. Both use SOAP+Ext in the numerator. At $\eta=0.001$ we used the curvature cohort (seeds 500--509), so $r_{\mathrm{orig}}$ can differ from Table~\ref{tab:stepmatch}. At $0.01$ we used the sweep cohort (400--409). An asterisk marks adjusted $p<0.05$.}\label{tab:limit}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+Cell & $r_{\mathrm{orig}}$ & $r_{\mathrm{dir}}$, $\beta_1$-matched & $r_{\mathrm{dir}}$, lr-matched \\
+\midrule
+Allen--Cahn, $\mu=0.85$, $\eta=10^{-3}$ & 1.37* & 1.15 & 2.64* \\
+Helmholtz, $\mu=0.25$, $\eta=10^{-3}$ & 0.72* & 0.73* & 0.75* \\
+Allen--Cahn, $\mu=0.85$, $\eta=10^{-2}$ & 0.40* & 0.34* & 0.20* \\
+Helmholtz, $\mu=0.25$, $\eta=10^{-2}$ & 0.28* & 0.28* & 0.19* \\
+\bottomrule
+\end{tabular}
+\end{table*}
+In none of the four cells where SOAP+Ext has a significant effect does a limit-matched control reproduce it (Table~\ref{tab:limit}). In seven of the eight cell--control pairs, SOAP+Ext remains significantly different from the control in the same direction as from plain SOAP; the eighth (Allen--Cahn at $10^{-3}$, $\beta_1$-matched) is inconclusive. A lower stability limit alone therefore does not account for SOAP+Ext's effect on accuracy. Together with Section~\ref{sec:standard}, the resolved cells point to the realized step on Allen--Cahn and to something beyond both step length and stability limit on Helmholtz. The opposite outcomes of the two controls on Allen--Cahn are consistent with this (post hoc; the controls' step lengths were not measured): SOAP+Ext's rescue there comes with a smaller realized step, whereas the lr-matched control takes larger steps. As a manipulation check, the controls' late preconditioned sharpness is within $[0.8,1.25]$ of SOAP+Ext's in 17 of 24 cases. SOAP+Ext's measured sharpness is the reference at $\eta=10^{-3}$; the prediction $c^\ast_{\mathrm{Ext}}/\eta$ is used at $10^{-2}$, where the learning-rate sweep recorded no curvature. The misses are the four Burgers cases, where plain SOAP stays below its edge, and three lr-matched Allen--Cahn cases at $0.72$--$0.78$. In the four resolved cells, six of eight controls pass; the two misses are lr-matched Allen--Cahn controls. For Allen--Cahn at $10^{-3}$, therefore, neither control is both valid and decisive. The analysis cannot speak to the eight cells where SOAP+Ext itself has no significant effect.
+
+
+\subsection{When does extrapolation improve on standard SOAP?}\label{sec:extvssoap}
+At tuned learning rates, SOAP+Ext has a lower median error than standard SOAP on four of the five PDEs (main manuscript Table~1). Table~\ref{tab:extsoap} tests this difference in every paired cohort. After Holm correction within each cohort, SOAP+Ext is significantly better in 3 of 33 PDE--cohort comparisons (Poisson in one fixed-rate cohort; Burgers and Helmholtz with the Fourier-feature network), significantly worse in 6 (Allen--Cahn in every cohort in which it was tested) and not significantly different in the other 24. At tuned learning rates no PDE shows a significant advantage; the smallest Holm-adjusted $p$ is $0.055$ (Kovasznay and Helmholtz). Excluding Allen--Cahn, the geometric-mean ratio is below 1 in 23 of 27 comparisons. Because the cohorts share PDEs and some seeds, this count is descriptive rather than an independent test. Extrapolation therefore tends to lower the error modestly on four PDEs, but the gain is rarely significant within a single cohort and is reversed on Allen--Cahn.
+
+\begin{table*}[t]
+\centering
+\caption{SOAP+Ext ($\mu=0.85$) versus standard SOAP in every paired cohort: paired geometric-mean error ratio (seed wins of SOAP+Ext); $<1$ means SOAP+Ext is better; * Holm $p<0.05$ over the PDEs of the cohort. The reconstruction study covers only the source's three PDEs (Kovasznay on $[0,1]^2$ with the joint error).}\label{tab:extsoap}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xccccc@{}}
+\toprule
+Cohort & Poisson & Burgers & Kovasznay & Allen--Cahn & Helmholtz \\
+\midrule
+Tuned learning rates (main Table~1) & 0.99 (5/10) & 0.68 (6/10) & 0.75 (9/10) & 1.88* (0/10) & 0.77 (8/10) \\
+lr $10^{-3}$, seeds 100--109 & 0.57* (9/10) & 0.78 (5/10) & 0.54 (6/10) & 1.21* (0/10) & 0.86 (8/10) \\
+lr $10^{-3}$, seeds 500--509 & 0.71 (8/10) & 0.85 (6/10) & 0.91 (6/10) & 1.37* (0/10) & 0.92 (6/10) \\
+Fourier-feature network & 0.68 (5/10) & 0.28* (9/10) & 1.07 (4/10) & 2.40* (0/10) & 0.68* (9/10) \\
+Constraint weight $w_c=1$ & 0.69 (8/10) & 1.00 (4/10) & 0.68 (8/10) & 1.06* (0/10) & 1.13 (1/10) \\
+Constraint weight $w_c=100$ & 1.11 (5/10) & 0.62 (7/10) & 0.78 (7/10) & 1.26* (0/10) & 0.76 (7/10) \\
+Reconstruction study, tuned lr & 0.83 (6/10) & 0.87 (6/10) & 0.72 (9/10) & -- & -- \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Larger effects appear across the learning-rate sweep (Fig.~\ref{fig:mulr}): after Holm correction, 11 of its 44 learning-rate--$\mu$ cells favour SOAP+Ext and 3 favour standard SOAP. Seven of the 11 are Helmholtz cells at $\eta\ge10^{-3}$, where the gain grows with the learning rate (at $\mu=0.25$ the ratio is $1.20$, $0.75$, $0.48$ and $0.28$ from $3\times10^{-4}$ to $10^{-2}$).
+\paragraph{Pooling repeated seeds.}
+We checked whether the direction of the effects persists across the seven cohorts above. The four settings using seeds 500--509 share initializations. For each PDE we therefore averaged the paired log error ratios within each seed, giving each distinct seed equal weight. This exploratory analysis uses exact two-sided Wilcoxon signed-rank tests with Holm correction over five PDEs. For Poisson, Burgers, Kovasznay, Allen--Cahn and Helmholtz respectively, the geometric mean ratios were $0.78$, $0.73$, $0.70$, $1.49$ and $0.83$ ($n=40,40,40,30,30$ distinct seeds, adjusted $p=0.032,0.045,0.00066,{<}10^{-7},0.000028$). Excluding the reconstruction cohort with a different Kovasznay domain and metric gives a ratio of $0.70$ (adjusted $p=0.0071$). These averages describe the settings sampled. They do not imply an advantage at every rate or after tuning.
+
+\paragraph{Why the effect depends on the setting.}
+Consider one coordinate in a fixed basis. For $g_{t-1}=g_t$, extrapolation gives $x_t=g_t$. For $g_{t-1}=-g_t$, the same rule gives
+\[
+x_t=g_t+\mu(g_t-g_{t-1})=(1+2\mu)g_t .
+\]
+At $\mu=0.25$ the input to the first moment in the second case grows by a factor of 1.5, and the squared input to the second moment grows by a factor of 2.25. The update need not grow at all. If the same positive scale factor applies throughout a coordinate's history, it cancels in $m_t/\sqrt{v_t}$, ignoring the numerical stabilizer. In training the scale varies from step to step and SOAP updates the basis as well.
+
+The Helmholtz logs illustrate the distinction. At $\mu=0.25$ and $\eta=0.01$, successive gradients pointed in nearly opposite directions. The median lag-one cosine was $-0.90$, and the median $\|x_t\|/\|g_t\|$ was $1.45$. Yet every seed took shorter steps under extrapolation (geometric mean ratio $0.71$). We computed each median within a run after step 1000, omitted batch changes and then took the median across ten seeds. On Kovasznay at $\mu=0.25$ and $\eta=0.0003$, the cosine was positive ($0.97$) and step lengths barely differed (ratio $0.99$). Both settings retained an advantage in the step-matched comparison above.
+
+How much information does $\mu$ add once we know the step length? On Helmholtz the quadratic model explained $22.8\%$ of the variation in log error. Adding $\mu$ and its interaction with log step length raised that figure to $29.1\%$ ($p=0.0014$). On Kovasznay the corresponding change was from $55.0\%$ to $59.1\%$ ($p=0.028$). The added terms gave little improvement on the other three problems (Table~\ref{tab:stepreg}). The regression treats runs sharing a seed as independent, so its $p$-values are approximate. In particular, the Poisson regression cannot resolve the two inconclusive matched comparisons.
+
+\begin{table}[t]
+\centering
+\caption{Does realized step length explain the effect of extrapolation? Per-run regressions of $\log_{10}$ rel-$L_2$ over the learning-rate sweep (standard SOAP and SOAP+Ext, all learning rates and $\mu$). $R^2$ for a quadratic in $\log\eta$, a quadratic in log step length, and the step model plus $\mu$ and $\mu\times$step; $F$ and $p$ test the two added terms.}\label{tab:stepreg}
+\footnotesize
+\begin{tabular}{lcccccc}
+\toprule
+PDE & runs & $R^2$ (lr) & $R^2$ (step) & $R^2$ (step $+\mu$) & $F$ & $p$ \\
+\midrule
+Poisson & 160 & 0.643 & 0.649 & 0.650 & 0.26 & 0.77 \\
+Burgers & 80 & 0.704 & 0.671 & 0.683 & 1.41 & 0.25 \\
+Kovasznay & 80 & 0.748 & 0.550 & 0.591 & 3.74 & 0.028 \\
+Allen--Cahn & 160 & 0.670 & 0.773 & 0.774 & 0.59 & 0.55 \\
+Helmholtz & 160 & 0.809 & 0.228 & 0.291 & 6.84 & 0.0014 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Separating the moment inputs.}
+We took six settings from the sweep and added a secondary check on Kovasznay at $\eta=0.0003$. Each setting used the same ten seeds (400--409) for five versions of SOAP. Plain SOAP used $g_t$ throughout. In the other four versions, both Kronecker factors used $x_t$. What varied was the pair of inputs to the first and second moments, before squaring the second input. We used the following four pairs.
+\[
+\mathrm{Full}:(x_t,x_t),\qquad m:(x_t,g_t),\qquad
+v:(g_t,x_t),\qquad \mathrm{F}:(g_t,g_t).
+\]
+Comparing $m$ or $v$ with F changes just one input rule. The learned bases can still diverge as training proceeds.
+
+For each run we took the median of $\|\Delta\theta\|/\eta$ over logged steps after step 1000, omitting batch changes. We tested paired log ratios with exact two-sided Wilcoxon signed-rank tests. For each outcome and contrast we applied Holm correction across the six primary settings. The 16 tests in the secondary check formed a separate family.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\caption{Error and step length relative to plain SOAP. Entries are geometric means over ten paired seeds. The last row reports the secondary check. An asterisk marks adjusted $p<0.05$.}\label{tab:momentinputs}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{4}{c}{Error} & \multicolumn{3}{c}{Step length}\\
+PDE & $\mu$ & Rate & Full & $m$ & $v$ & F & Full & $m$ & $v$ \\
+\midrule
+Helmholtz & 0.25 & 0.01 & 0.30* & 0.49* & 0.75 & 0.98 & 0.70* & 1.00 & 0.75* \\
+Helmholtz & 0.5 & 0.003 & 0.47* & 0.63* & 0.77 & 1.00 & 0.57* & 1.03 & 0.63* \\
+Kovasznay & 0.25 & 0.001 & 0.37* & 0.97 & 0.66 & 1.03 & 0.73* & 1.03 & 0.80* \\
+Allen--Cahn & 0.85 & 0.01 & 0.49* & 0.82 & 0.32* & 0.83 & 0.57* & 1.11* & 0.61* \\
+Allen--Cahn & 0.85 & 0.001 & 1.43* & 0.97 & 1.13 & 0.85 & 0.81* & 1.03 & 0.93* \\
+Poisson & 0.25 & 0.0003 & 0.34* & 0.75 & 1.05 & 1.21 & 0.96 & 1.03 & 0.92 \\
+\midrule
+Kovasznay & 0.25 & 0.0003 & 0.55 & 0.67 & 0.63 & 0.95 & 0.99 & 1.02 & 0.98 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To measure how much of the step reduction survived, we divided the log step ratio of each partial arm by the log step ratio of Full, both relative to plain SOAP. We used unrounded ratios. For example, on Helmholtz at $\eta=0.01$, $v$ retained $\log(0.755)/\log(0.704)\simeq 80\%$ of the reduction, whereas $m$ retained about $1\%$ (Table~\ref{tab:momentinputs}).
+
+We required $v$ to retain at least half the reduction and $m$ less than half. Full also had to shorten the step significantly relative to plain SOAP, and $v$ relative to F. Four settings met all conditions, exactly the minimum specified in advance. The other three qualifying values for $v$ were $84\%$ on Helmholtz, $73\%$ on Kovasznay and $88\%$ on Allen--Cahn at $0.01$. At $0.001$ on Allen--Cahn the share fell to $32\%$. On Poisson we could not establish a significant reduction for Full.
+
+The accuracy test asked whether changing the first moment could recover the gain from Full. We required significant gains for Full and $m$ over plain SOAP, for $m$ over F and for Full over $v$. We also required no detectable gap between $m$ and Full. The rule had to hold on Kovasznay at $0.001$ and in at least one Helmholtz setting.
+
+All three settings failed that rule. On Helmholtz, $m$ beat F at both rates, but its error exceeded that of Full by factors of $1.64$ and $1.34$ (adjusted $p=0.012$ and $0.039$). On Kovasznay the error ratio for $m$ against plain SOAP was $0.97$, compared with $0.37$ for Full. On Allen--Cahn at $0.01$, $v$ alone even beat Full (ratio $0.65$, adjusted $p=0.039$). The second moment accounts for much of the observed step reduction in four settings. Which inputs yield the smallest solution error depends on the problem and the rate.
+
+We reused seeds from the sweep to examine settings chosen from its results. Of 140 plain and Full runs, 98 reproduced the archived final error exactly. Every Allen--Cahn replay differed (40 runs), as did two Helmholtz replays. For this reason all ratios in Table~\ref{tab:momentinputs} compare runs made together in the ablation experiment.
+
+\section{Where training settles relative to the predicted boundary}\label{sec:eos}
+\subsection{Curvature during training}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig06_stage44_R_trajectory.pdf}
+\caption{Each curve tracks the median of $R=\eta\lambda_{\max}(P^{-1/2}HP^{-1/2})/c^\ast$ across five PDEs and ten seeds. The horizontal line at $R=1$ marks each optimizer's predicted limit. Pooling hides the low values for standard SOAP on Burgers.}\label{fig:R}
+\end{figure}
+We recorded 6,271 checkpoints in 262 runs. One P3 run on Burgers stopped at step 900 when the loss diverged. Raw sharpness on Helmholtz was roughly $1.3\times10^6$, compared with $2\times10^3$ to $10^4$ elsewhere. Scaling by the preconditioner and the optimizer's threshold brings these trajectories much closer together (Fig.~\ref{fig:R}).
+
+Adam approached its predicted limit around step 200, SOAP+Ext around step 500 and standard SOAP around step 1500. Their median values of $\eta\lambda_{\max}(P^{-1/2}HP^{-1/2})$ were 34.3, 30.3 and 66.6, respectively, against predictions of 38, 28.9 and 78. P0 reached 1.69 against 2 and P3 reached 1.25 against 1.37. The median $R$ fell in the prespecified interval $[0.5,2]$ in 18 of 19 adaptive settings and eight of ten P0/P3 settings. The three exceptions were standard SOAP on Burgers ($0.44$), P0 on Helmholtz ($0.43$) and P3 on Kovasznay ($0.46$).
+
+As $R$ rose, successive gradients tended to point in opposite directions. The pooled Spearman correlation between $\log R$ and the lag-one cosine was $-0.53$. Computing the correlation within each run gave a negative sign in 130 of 162 cases (post hoc sign test, $p=3\times10^{-15}$). Late in training, the median within-batch cosine with extrapolation was $-0.99$ on four PDEs. Burgers was the exception. The norm ratio $\lVert\tilde g\rVert/\lVert g\rVert$ was close to the factor $2.7$ predicted for alternating gradients in Remark~1 of the main paper.
+
+\subsection{The law across the extrapolation coefficient}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/fig08_mu_dose.pdf}
+\caption{Operating point of SOAP versus the extrapolation coefficient $\mu$ (one point per run; 5 PDEs, 10 seeds). The curve is the a-priori prediction $78/(1+2\mu)$ from main manuscript Proposition~1. The low points at $\mu=0$ are standard SOAP on Burgers, which sits below its edge.}\label{fig:mu}
+\end{figure}
+At $\mu=0$ the predicted SOAP threshold is 78. Four problems gave medians between 68 and 73, while Burgers gave 34.3. Once we enabled extrapolation the spread narrowed (Fig.~\ref{fig:mu}). At $\mu=0.25$, $0.5$ and $0.85$ the predicted thresholds are 52, 39 and 28.9. The corresponding ranges across PDE medians were 50.6--53.4, 38.8--40.9 and 29.4--31.0. All 15 medians met the $[0.8,1.25]c^\ast$ criterion. Across the 150 runs, $R$ ranged from $0.89$ to $1.14$. The lowest values occurred on Burgers at $\mu=0.25$ ($0.89$--$0.92$).
+
+The log--log slope changed little as we added seeds, from $0.93$ to $0.932$. The bootstrap interval with PDEs as clusters was $[0.907,0.960]$. The fitted slope gives an effective factor of about 2.5 at $\mu=0.85$. Although the interval excludes 1, the three thresholds span a factor of only 1.8. A slope of $0.932$ changes $R$ by about $4\%$ from one end of this range to the other ($1.8^{0.068}\approx1.04$). The median seed-to-seed coefficient of variation was $2.2\%$. Median values of $R$ were $1.01$, $1.04$ and $1.03$ in increasing order of $\mu$.
+
+\paragraph{Why the paired ratio fell short.}
+The protocol predicted that the operating point of plain SOAP would be 2.7 times that of SOAP+Ext at $\mu=0.85$. We measured a factor of 2.02. Let $a=\eta\lambda_{\max}(P^{-1/2}HP^{-1/2})$. Since $a=c^\ast R$, the paired ratio satisfies
+\[
+\frac{a_{\rm plain}}{a_{\rm Ext}}
+=2.7\,\frac{R_{\rm plain}}{R_{\rm Ext}} .
+\]
+The geometric means of $R$ were $0.78$ for plain SOAP and $1.04$ for SOAP+Ext. Excluding Burgers raised the former to $0.90$ and left the latter at $1.04$, giving a paired ratio of $2.32$ (post hoc).
+
+On Burgers the median $R$ for plain SOAP peaked near $0.6$ at step 1000 and fell to $0.44$--$0.46$ over steps 3000--5000. On the other four problems it reached $0.87$--$0.95$ by step 5000. The two optimizers would give the predicted factor of 2.7 if they reached the same fraction of their respective thresholds. Burgers illustrates why that extra assumption matters.
+
+\subsection{Testing the law across optimizers and network widths}
+
+\begin{table*}[t]
+\centering
+\caption{Predicted threshold and measured operating point (learning rate $10^{-3}$; 50 runs per row: 5 PDEs $\times$ 10 seeds). $^\dagger$ Out-of-sample settings, with thresholds prespecified before their runs.}\label{tab:law}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xcccccc@{}}
+\toprule
+Optimizer & $\beta_1$ & $\mu$ & width & $c^\ast$ & measured (median) & per run $/c^\ast$ \\
+\midrule
+Adam+Ext$^\dagger$ & 0.8 & 0.85 & 128 & 6.67 & 6.58 & 0.96--1.03 \\
+SOAP+Ext$^\dagger$ & 0.8 & 0.5 & 128 & 9.00 & 9.44 & 0.98--1.13 \\
+Adam+Ext & 0.9 & 0.85 & 128 & 14.1 & 13.7 & 0.93--1.01 \\
+SOAP+Ext & 0.9 & 0.85 & 128 & 14.1 & 14.9 & 0.97--1.13 \\
+Adam+Ext & 0.9 & 0.5 & 128 & 19.0 & 18.5 & 0.94--1.00 \\
+Adam+Ext$^\dagger$ & 0.9 & 0.25 & 128 & 25.3 & 24.5 & 0.83--0.99 \\
+SOAP+Ext & 0.95 & 0.85 & 128 & 28.9 & 29.8 & 0.96--1.14 \\
+SOAP+Ext & 0.95 & 0.85 & 256 & 28.9 & 30.8 & 0.99--1.14 \\
+SOAP+Ext & 0.95 & 0.5 & 128 & 39.0 & 40.4 & 0.95--1.11 \\
+SOAP+Ext & 0.95 & 0.25 & 128 & 52.0 & 52.5 & 0.89--1.09 \\
+SOAP+Ext$^\dagger$ & 0.98 & 0.85 & 128 & 73.3 & 76.3 & 0.89--1.14 \\
+SOAP+Ext$^\dagger$ & 0.98 & 0.5 & 128 & 99.0 & 100.1 & 0.77--1.08 \\
+\midrule
+Adam & 0.9 & 0 & 128 & 38 & 34.7 & 0.65--0.95 \\
+SOAP & 0.9 & 0 & 128 & 38 & 34.8 & 0.59--1.00 \\
+SOAP & 0.95 & 0 & 128 & 78 & 69.7 & 0.37--0.96$^b$ \\
+SOAP & 0.95 & 0 & 256 & 78 & 67.9 & 0.42--0.97$^b$ \\
+\bottomrule
+\end{tabularx}
+\par\smallskip\raggedright\footnotesize $^b$ The low plain-SOAP values come from Burgers at both widths.
+\end{table*}
+The model threshold depends only on $\beta_1$ and $\mu$, without an explicit network or PDE term; we test this prediction by adding Adam+Ext, SOAP with $\beta_1=0.9$, and width-256 networks. With 10 seeds, the specified criteria are met in 10/10 Adam+Ext cells, in 5/5 SOAP cells both with and without extrapolation at $\beta_1=0.9$, and in 5/5 and 4/5 width-256 cells with and without extrapolation. Before the out-of-sample test, the pooled extrapolation dataset had 350 runs at five predicted thresholds between 14.1 and 52 (main manuscript Fig.~1, Table~\ref{tab:law}), and regression of log measured sharpness on log predicted threshold gives slope $1.012$ and $r^2=0.991$, with an ordinary least-squares 95\% interval of $[1.002,1.022]$; that interval treats the runs as independent. However, they share 10 seeds and five PDEs, and the regressor takes only five distinct values. Individual ratios range from $0.89$ to $1.14$; the median ratio is $1.02$ with extrapolation and $0.90$ without it. A two-way cluster bootstrap over PDEs and seeds gives $[0.994,1.029]$; averaging seeds within each optimizer--PDE cell (35 points) gives slope $1.012$ with interval $[0.983,1.041]$; averaging to the seven optimizer settings gives $1.016$ with interval $[0.934,1.097]$; and leaving out any one PDE gives slopes from $1.006$ to $1.018$. Dependence-aware intervals are wider and include 1. The three-seed subset, analyzed before the 10-seed extension, gave the same picture (slope $1.014$; Table~\ref{tab:robust}). Seed-to-seed variation of the operating point is small (coefficient of variation: median $2.2\%$, maximum $5.0\%$ over the 35 extrapolation cells).
+
+Because these seven settings give only five distinct thresholds over a factor of 3.7, we tested the law out of sample. Five new settings were chosen to extend the range below and above the earlier thresholds, and their thresholds were computed and prespecified before any run: Adam+Ext with $\beta_1=0.8$, $\mu=0.85$ ($c^\ast=6.67$); SOAP+Ext with $\beta_1=0.8$, $\mu=0.5$ ($9.0$); Adam+Ext with $\beta_1=0.9$, $\mu=0.25$ ($25.3$); and SOAP+Ext with $\beta_1=0.98$ at $\mu=0.85$ ($73.3$) and $\mu=0.5$ ($99.0$). All 25 new cells lie within $[0.8,1.25]$ of their predictions (cell medians $0.92$--$1.08$), and the median measured/predicted ratio is $1.000$; individual runs range from $0.77$ to $1.14$, the lowest being a single Burgers run at $c^\ast=99$. On the 250 new runs alone the slope is $1.000$ (two-way bootstrap $[0.984,1.013]$; five setting means: $1.004$, $[0.952,1.056]$). Pooled with the earlier runs, the law rests on 600 runs at 12 settings and 10 distinct thresholds spanning a factor of 15: slope $1.002$ (ordinary least squares $[0.997,1.007]$, $r^2=0.996$), two-way bootstrap $[0.987,1.015]$, 60 cell means $1.005$ $[0.991,1.018]$, 12 setting means $1.007$ $[0.977,1.036]$, and slopes of $0.996$--$1.009$ when any one PDE or any one setting is left out (main manuscript Fig.~1). The protocol had anticipated a possible failure at $\beta_1=0.98$, where the edge might not be reached within 5000 steps; it was reached. Accuracy at the new settings was recorded only descriptively, because the law makes no accuracy prediction.
+
+Accuracy does not follow the same pattern as the operating point. With 10 seeds (Holm over five PDEs), Adam+Ext at $\mu=0.85$ has higher error than Adam on Kovasznay ($6.6\times$) and Helmholtz ($1.6\times$). Its $5.2\times$ higher Poisson error, the largest effect in the earlier three-seed exploratory data, is not significant after correction ($p=0.08$), so we no longer claim it. SOAP+Ext at $\beta_1=0.9$ has higher error than its plain counterpart on Allen--Cahn and Helmholtz. At width 256, SOAP+Ext is better on Helmholtz ($0.81\times$) and not significantly different elsewhere. The threshold formula therefore predicts a feature of the training dynamics, not a general ranking of final solution errors.
+
+\subsection{A different architecture and other constraint weights}
+We repeated the test with the Fourier-feature network and, for the standard MLP, with constraint weights $w_c=1$ and $100$; accuracy uses five PDEs and 10 seeds, and the law checks below use curvature diagnostics recorded on the same 10 seeds (seeds 500--502 from the original runs and 503--509 from the extension). Every decision below is the same as with the three seeds available before the extension. With the Fourier-feature network, all ten extrapolation cells (Adam+Ext and SOAP+Ext) lie within $[0.8,1.25]$ of their thresholds, with median ratios $0.97$ and $1.09$, and all plain cells fulfill $R\in[0.5,2]$.
+
+Only two distinct thresholds enter the Fourier-feature fit, one per optimizer. SOAP+Ext exceeded its threshold by about $9\%$ while Adam+Ext fell slightly below its own. The line through these two groups consequently had slope $1.20$ (bootstrap interval $[1.15,1.27]$). Pooling the extrapolation runs with the $w_c=20$ reference gave 250 observations but still only two thresholds. The slope remained above one at $1.148$ (interval $[1.10,1.21]$). These slopes measure the offset between optimizers. They cannot tell us how the threshold changes as we vary $\mu$ within either optimizer.
+
+Changing the constraint weight a hundredfold leaves the SOAP+Ext operating point near its threshold: SOAP+Ext cells are within $[0.8,1.25]$ in 5/5 cases at each weight (median ratios $1.03$ and $1.05$), and the plain cells meet $R\in[0.5,2]$ in 9/10 and 10/10 cases; the exception is standard SOAP on Burgers at $w_c=1$ ($R=0.23$). The accuracy ranking is equally stable. Standard SOAP has lower error than Adam on all five PDEs with the Fourier-feature network ($0.017$--$0.23\times$) and at $w_c=1$ and $100$ (Holm $p<0.05$ in every case). In the matching $w_c=20$ reference at $\eta=10^{-3}$, it is significantly better on four PDEs; on Poisson the difference is not significant ($0.66\times$, 6/10 wins, Holm $p=0.11$). Extrapolation on standard SOAP stays problem-dependent: among these conditions it harms Allen--Cahn in every case and helps significantly only with the Fourier-feature network, on Burgers and Helmholtz; the reconstructed P3 has higher error than standard SOAP on all five PDEs at both weights ($1.9$--$618\times$).
+
+\subsection{Coordinate-gating experiments}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig09_gates.pdf}
+\caption{Which coordinates contribute to the shift in operating point? Each point on the left represents one run. Black bars mark the predicted thresholds. The sign-flip rule brings the operating point close to SOAP+Ext, while the shrink rule leaves it closer to plain SOAP. The right panel compares median errors over ten seeds.}\label{fig:gates}
+\end{figure*}
+To locate the gradients responsible for the stability change, we use $\tilde g=g_t+\mu M\odot(g_t-g_{t-1})$ with an elementwise mask. The flip mask, $M=[g_tg_{t-1}<0]$, applies extrapolation only where consecutive gradients change sign. With 10 seeds, its median operating point is $30.2$, close to the SOAP+Ext prediction of $28.9$ and within tolerance on all five PDEs. This supports the period-2 interpretation in main manuscript Remark~1. The shrink mask, $M=[g_t(g_t-g_{t-1})<0]$, selects same-sign gradients whose current magnitude is smaller. It restores most of the plain-SOAP budget, with median $72.7$ and a larger operating point than SOAP+Ext in all 50 paired runs. Its threshold simulated in the scalar model is 57, so it settles closer to the plain-SOAP threshold of 78 than the linear analysis predicts (hypothesis H7a, not supported; Table~\ref{tab:hyp}). Neither gate matches SOAP+Ext's accuracy (Fig.~\ref{fig:gates}; Holm over five PDEs). The shrink gate has higher error than SOAP+Ext and than standard SOAP on Kovasznay, Allen--Cahn and Helmholtz ($1.7$--$2.7\times$), with no significant difference on Poisson and Burgers. The flip gate, which reproduces SOAP+Ext's stability budget, has higher error than SOAP+Ext on four of the five PDEs ($1.5$--$3.3\times$; Kovasznay not significant). Extrapolating the sign-flipping coordinates is therefore sufficient to reproduce SOAP+Ext's stability budget but not its accuracy.
+
+\subsection{Causal switch tests}\label{sec:switch}
+
+The previous findings are correlational: different runs with different settings settle at different sharpness. To test the mechanism causally, we changed one setting mid-run, after step 2500, and measured preconditioned sharpness every 50 steps from step 2000 to 3500. Switching extrapolation on ($\mu$: $0\to0.85$) should lower $\lambda_{\max}(P^{-1/2}HP^{-1/2})$ by $2.7\times$, switching it off should raise it by $2.7\times$, and doubling the learning rate should halve it, if training sits at its edge. With 10 seeds (50 runs per switch), the median fold changes are $2.27$ (SOAP, extrapolation on), $2.26$ (SOAP, off), $2.51$ (Adam, on) and $2.01$ (learning rate doubled). Sharpness re-settles within a median of 50--100 steps for every switch, and within 800 steps in every run (main manuscript Fig.~2). All 13 runs that move in the wrong direction (8, 2 and 3 for the SOAP extrapolation-on, extrapolation-off and learning-rate switches) are on Burgers, where the SOAP switches change sharpness little (median folds $0.92$--$1.14$). Post hoc, a likely reason is that plain SOAP operates far below its threshold on Burgers ($R=0.44$), so the lower threshold need not bind; without Burgers, every switch moves in the predicted direction in all runs. By the prespecified rule (correct direction in at least 90\% of runs and median, within $[0.7,1.3]$ of the prediction), three switches are quantitatively supported. Switching extrapolation on for SOAP is not supported, because only 84\% of its runs move in the predicted direction (the verdicts are the same as with five seeds); the SOAP fold changes of about $2.3$ rather than $2.7$ fall short of the prediction. The shortfall is in the same direction as the shallower $\mu$ slope (which, fitted over $\mu\in\{0.25,0.5,0.85\}$, suggests about $2.5$) and as plain SOAP sitting slightly below its edge, but neither fully accounts for it.
+
+\subsection{Using the stability ratio to set the learning rate}\label{sec:controller}
+Because $R$ can be measured during training, one might use it to choose the learning rate. We tested the simplest rule. Start standard SOAP at $\eta=10^{-4}$, measure $R$ every 100 steps on the current batch, multiply $\eta$ by $1.2$ while $R<0.7$, and freeze $\eta$ once $R\ge0.9$. We compared this with standard SOAP at its tuned learning rate (main manuscript Table~1) on five PDEs with 10 seeds. The rule froze in 49 of 50 runs, at a median of step 1700 (range 1300--4100). Measuring $R$ took $14\%$ of run time on median (10--29\%). Tuning the learning rate cost 10 runs per PDE (5 rates $\times$ 2 seeds), whereas each controlled run took a median of $1.13$ times as long as a run at the tuned rate. The rule was not competitive. Its error was higher than the tuned baseline on four PDEs by $1.6$--$2.8\times$ (Holm $p<0.05$), with Burgers ($1.4\times$) not significant. The learning rates it chose were 3--6 times larger than the tuned values on Poisson and Kovasznay and 2.5 times smaller on Allen--Cahn. We did not measure $R$ in the tuned runs, and plain SOAP at $\eta=10^{-3}$ already settles near its edge (median $R=0.89$). This test therefore does not show that operating near the edge is itself harmful. It shows that the learning rate at which $R$ first reaches 0.9 is not the accuracy-optimal one. This negative result agrees with the separation between stability and accuracy found throughout.
+
+
+\section{Experiments, additional results and figures}\label{app:supp}
+This section collects the experiment overview, additional statistical tables and diagnostic figures.
+\subsection{Experiments, seeds and run counts}\label{app:stages}
+\begin{table}[htbp]
+\centering
+\caption{Overview of the prespecified experiments (an earlier 10-seed cohort, seeds 43--52, provided the first SOAP-versus-Adam comparison). The original tuning experiment ran on CPU. Subsequent GPU experiments used two T4s. Replay checks are reported separately in Sections~S2.6 and S3.2 and in the diagnostic checks. Follow-up experiments (lower block) were added after the first results, with protocols written before their runs. Run counts exclude smoke tests.}\label{tab:stages}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}r@{}}
+\toprule
+Experiment & Seeds & Runs \\
+\midrule
+Paper-faithful factorial (8 arms) & pilot 901--902; main 100--109 & 200 + 400 \\
+Per-optimizer learning-rate tuning and confirmation & tuning 200--201; confirm. 300--309 & 700 \\
+Batch reuse $K$, $\mu$ dose-response, 20k steps & 100--109; 100--102 & 420 \\
+Learning-rate edge fix; $\mu\times$lr surface & 400--409 (+ edge re-confirmation) & 726 \\
+Step-matched control; damping rescue & 400--409; damping 400--404 & 220 \\
+Curvature and edge-of-stability diagnostics & 500--502 & 87 \\
+Extrapolation-coefficient law; gated extrapolation & 500--502 & 68 \\
+Generality: Adam, $\beta_1$, width & 500--502 & 91 \\
+\midrule
+Reconstruction variants; Kovasznay on $[0,1]^2$ & tuning 600--602; confirm. 610--619 & 638 \\
+Ten seeds for every curvature, coefficient and generality cell & 503--509 (+ 2 replays) & 457 \\
+Fourier-feature network; constraint weights 1 and 100 & 500--509 & 600 \\
+Stability-limit controls; switches; $R$-based learning rate & 500--509; 400--409 & 440 \\
+Ten seeds for the architecture and weight curvature checks & 503--509 & 420 \\
+Ten seeds for P0/P3 curvature cells and switches & 503--509; 505--509 & 170 \\
+Five out-of-sample settings of the stability law & 500--509 & 250 \\
+Ten seeds for the 20k-step experiment & 103--109 (+ 1 replay) & 141 \\
+Higher learning rates for P3-best on Burgers & tuning 600--602 (+ 3 replays); confirm. 610--619 & 25 \\
+Moment ablation (seven settings, five arms) & 400--409 & 350 \\
+Burgers rate curve and repeatability & 610--619 (+ 8 repeats) & 48 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\clearpage
+\subsection{Additional results}\label{app:extra}
+\begin{table*}[htbp]
+\centering
+\caption{Relative $L_2$ error at step 5000 with $\eta=10^{-3}$. Superscripts in parentheses count failures among ten seeds. We omit non-finite values from the medians shown here and assign the failure penalty in the paired tests.}\label{tab:s39}
+\footnotesize
+\begin{tabular}{lccccc}
+\toprule
+Optimizer & Poisson & Burgers & Kovasznay & Allen--Cahn & Helmholtz \\
+\midrule
+Adam & 0.00254 & 0.345 & 0.00649 & 0.951 & 0.0988 \\
+SOAP & 0.00160 & 0.0136 & 0.00092 & 0.303 & 0.0082 \\
+SOAP+Ext & 0.00099 & 0.0139 & 0.00060 & 0.386 & 0.0072 \\
+P0 & 0.288 & 0.426 & 0.164 & 0.956 & 1.14 \\
+P0b & 0.128$^{(2)}$ & 0.330 & 0.056 & 0.947$^{(1)}$ & 1.71$^{(1)}$ \\
+P1 & 0.0198 & 0.380 & 0.114 & 0.950$^{(1)}$ & 1.72 \\
+P2 & 0.350 & 0.438 & 0.450 & 0.952 & 1.14 \\
+P3 & 0.0108 & 0.335 & 0.082 & 0.988 & 1.73 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[htbp]
+\centering
+\caption{All ten step-matching comparisons. Table~\ref{tab:stepmatch} defines the three ratios.}\label{tab:stepmatch_full}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xccc>{\raggedright\arraybackslash}p{2.1cm}@{}}
+\toprule
+Cell & $r_{\mathrm{orig}}$ & $r_{\mathrm{step}}$ & $r_{\mathrm{resid}}$ & Verdict \\
+\midrule
+Allen--Cahn, $\mu=0.85$, $\eta=10^{-3}$ & 1.47 & 1.65* & 0.89 & consistent with step \\
+Allen--Cahn, $\mu=0.85$, $\eta=3\times10^{-3}$ & 1.68 & 1.25 & 1.35 & inconclusive \\
+Allen--Cahn, $\mu=0.85$, $\eta=10^{-2}$ & 0.40 & 0.37* & 1.10 & consistent with step \\
+Poisson, $\mu=0.25$, $\eta=3\times10^{-4}$ & 0.34 & 1.04 & 0.33 & inconclusive \\
+Poisson, $\mu=0.25$, $\eta=10^{-3}$ & 0.34 & 0.80 & 0.42 & inconclusive \\
+Helmholtz, $\mu=0.25$, $\eta=3\times10^{-3}$ & 0.48 & 0.78 & 0.61 & inconclusive \\
+Helmholtz, $\mu=0.25$, $\eta=10^{-2}$ & 0.28 & 0.70 & 0.40* & beyond step size \\
+Helmholtz, $\mu=0.85$, $\eta=10^{-2}$ & 0.41 & 0.53* & 0.77 & consistent with step \\
+Kovasznay, $\mu=0.25$, $\eta=3\times10^{-4}$ & 0.55 & 2.79* & 0.20* & beyond step size \\
+Kovasznay, $\mu=0.25$, $\eta=10^{-3}$ & 0.37 & 0.84 & 0.44 & inconclusive \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+{\footnotesize
+\begin{xltabular}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\caption{Decisions under the prespecified rules. The two dividers separate successive rounds of experiments. H1 covers the 15 planned settings and four additional rates on Allen--Cahn. The pooled analysis uses the corrected count of 105 runs documented in the archive.}\label{tab:hyp}\\
+\toprule
+Hypothesis & Decision rule & Result \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\textit{Table \thetable\ (continued)}}\\
+\toprule
+Hypothesis & Decision rule & Result \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+
+Adaptive optimizers at edge (H1) & $\ge10/15$ cells with $R\in[0.5,2]$ & 18/19, supported (also with 10 seeds) \\
+Higher $R$ $\leftrightarrow$ oscillation (H2) & Spearman $\rho<0$, $p<0.01$ & $\rho=-0.52$, supported \\
+Standard SOAP overshoots at AC $\eta=10^{-2}$ (H3) & $R\gg1$ & $R=0.77$, not supported \\
+Negative curvature largest on Helmholtz (H4a) & descriptive & negligible everywhere, not supported \\
+Residual--BC gradient conflict (H4b) & descriptive & Burgers, AC; partly supported \\
+$(1+2\mu)$ law at $\mu=0.25,0.5$ (H5) & $\ge8/10$ cells in $[0.8,1.25]c^\ast$ & 10/10, supported \\
+Flip gate reproduces SOAP+Ext budget (H6) & $\ge4/5$ cells & 5/5, supported \\
+Shrink gate at simulated $c^\ast=57$ (H7a) & $\ge4/5$ cells in $[0.7,1.25]$ & 2/5, not supported (settles near 78) \\
+Plain/SOAP+Ext operating-point ratio $=1+2\mu$ & descriptive & 2.0 vs 2.7, not met \\
+Shrink gate above SOAP+Ext (H7b) & $\ge80\%$ of pairs & 21/21, supported \\
+Adam+Ext law (G1) & $\ge8/10$ cells & 10/10, supported \\
+SOAP $\beta_1=0.9$ (G2) & $\ge4/5$ each & 5/5 and 5/5, supported \\
+Width 256 (G3) & $\ge4/5$ each & 5/5 and 4/5, supported \\
+Pooled law & slope $\in[0.85,1.15]$ & $1.014$, supported \\
+\midrule
+best P3 variant worse than SOAP (RA1) & significant on all 3 PDEs & 3/3, supported \\
+source claim P3 beats Adam (RA2) & better on $\ge2/3$: reproduced; worse on $\ge2/3$: not reproduced; else mixed & better on 0, worse on 1, n.s. on 2: mixed (advantage not observed) \\
+pooled law, 10 seeds (RB1) & slope $\in[0.85,1.15]$ & $1.012$, supported \\
+cell criteria, 10 seeds (RB2) & as H5, G1--G3, H6 & 15/15, 10/10, 5/5 + 5/5, 5/5 + 4/5, 5/5 \\
+SOAP $\mu$-sweep slope (RB2b) & expected slightly $<1$ & $0.932$ [0.907, 0.960], as expected \\
+gate and Adam+Ext accuracy (RB3) & Holm over 5 PDEs & gates worse than SOAP+Ext on 3/5 and 4/5; Adam+Ext Poisson n.s. \\
+law cells, FF and $w_c\in\{1,100\}$ (RC1) & SOAP+Ext $\ge4/5$ in $[0.8,1.25]$ & 10/10, 5/5, 5/5, supported \\
+SOAP better than Adam (RC2) & $\ge4/5$ PDEs per condition & 5/5 in all three, supported \\
+limit-matched controls (D1) & verdict per cell & 0 limit-consistent; 7 of 8 resolved pairs beyond the limit \\
+switches (D2) & $\ge90\%$ direction, fold in $[0.7,1.3]\times$ & 3 of 4 supported; SOAP $\mu$ on: 88\%, not supported \\
+$R$-based learning rate (D3) & competitive on $\ge4/5$ PDEs & 1/5, not competitive \\
+\midrule
+Architecture and weight law cells, 10 seeds & as RC1 & SOAP+Ext 10/10, 5/5, 5/5; plain 10/10, 9/10, 10/10 \\
+P0/P3 curvature cells, 10 seeds & $R\in[0.5,2]$ & 8/10 \\
+switches, 10 seeds & as D2 & 3 of 4 supported; SOAP $\mu$ on: 84\%, not supported \\
+new law settings (O1) & $\ge4/5$ cells per setting & 5/5 settings (25/25 cells), supported \\
+out-of-sample slope (O2) & slope $\in[0.85,1.15]$ & $1.000$, supported \\
+pooled law, 12 settings (O3) & setting-mean slope $\in[0.85,1.15]$ & $1.007$ $[0.977,1.036]$, supported \\
+20k steps, 10 seeds & Holm over 5 PDEs & SOAP better than Adam on 4/5 (Poisson n.s.); P3 worse than SOAP on 5/5 \\
+P3-best on Burgers at higher learning rates & Holm over 2 comparisons & $2\times10^{-2}$ selected; n.s.\ vs Adam, worse than SOAP \\
+Moment ablation & Step criterion in at least four settings & 4/6 met it. First-moment criterion unmet. \\
+Burgers P3 rate curve & Holm over 12 comparisons & SOAP better at all six rates. No detected gain over Adam. \\
+\end{xltabular}
+}
+\begin{table*}[htbp]
+\centering
+\caption{Post hoc checks performed on the original three seeds before adding seven more. We report nominal $95\%$ intervals. Bootstrap estimates use 20,000 resamples. Section~\ref{sec:eos} reports the ten-seed analysis. The variant comparison in Section~\ref{sec:recon} supersedes the damping pilot.}\label{tab:robust}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Check & Data & Result \\
+\midrule
+Pooled law slope, ordinary least squares (nominal) & 105 runs & $1.014$ $[0.995,1.032]$ \\
+Pooled law, two-way cluster bootstrap (PDEs $\times$ seeds) & 105 runs & $[0.993,1.031]$ \\
+Pooled law, seeds averaged within optimizer--PDE cells & 35 cells & $1.008$ $[0.976,1.039]$ \\
+Pooled law, averaged to optimizer settings & 7 settings & $1.021$ $[0.945,1.098]$ \\
+Pooled law, leave one PDE out & 5 fits & $1.007$--$1.023$ \\
+SOAP $\mu$-sweep slope, PDE-cluster bootstrap & 45 runs & $0.934$ $[0.885,0.985]$ \\
+Seed-to-seed CV of operating point, with extrapolation & 35 cells & median $1.5\%$, max $7.3\%$ \\
+Seed-to-seed CV of operating point, all optimizers & 55 cells & median $2.4\%$, max $13.8\%$ \\
+Kovasznay, joint $(u,v,p)$ error: rank agreement with velocity error & fixed and tuned lr & Spearman $\rho=1$ (8 and 7 arms) \\
+Kovasznay joint error: SOAP vs Adam, tuned lr & 10 seeds & $0.052$, 10/10 wins, $p=0.002$ \\
+Kovasznay joint error: P3 vs standard SOAP, tuned lr & 10 seeds & $595$, 0/10 wins, $p=0.002$ \\
+P3 error spread over damping $\lambda\in\{0.1,0.3,1,3\}$ & pilot, 2 seeds & $1.3$--$4.8\times$ per PDE \\
+P3 / standard SOAP median gap, learning rate $10^{-3}$ & 10 seeds & $3.3$--$211\times$ per PDE \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+\clearpage
+\subsection{Additional figures}\label{app:figs}
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig02_stage39_learning_curves.pdf}
+\caption{At $\eta=10^{-3}$, the median error over ten seeds falls below Adam's for standard SOAP between steps 250 and 1000. The ranking at an earlier checkpoint can therefore differ from the final ranking.}\label{fig:curves}
+\end{figure*}
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig03_stage41_long_horizon.pdf}
+\caption{Median error over ten seeds through step 20,000. Adam catches up with SOAP on Poisson. Standard SOAP continues to improve on Allen--Cahn, while P3 becomes unstable on Kovasznay.}\label{fig:long}
+\end{figure*}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig05_stage43_step_matched.pdf}
+\caption{For each of ten settings, the panels compare SOAP+Ext with plain SOAP at the original rate, the matched control with plain SOAP, and SOAP+Ext with the matched control. Each ratio is a geometric mean over ten paired seeds.}\label{fig:stepfig}
+\end{figure}
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig10_pde_profile.pdf}
+\caption{Diagnostics from step 1000 onward. The left panel shows raw Hessian sharpness on Helmholtz about 200 times that on the other problems. The right panel shows the cosine between residual and constraint gradients. Burgers and Allen--Cahn have the strongest conflict and the largest Adam errors in these runs.}\label{fig:profile}
+\end{figure*}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+\end{document}

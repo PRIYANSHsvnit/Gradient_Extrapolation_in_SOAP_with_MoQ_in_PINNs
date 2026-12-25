@@ -1,0 +1,1 @@
+Optimistic oracle lr 0.03 (selected on evaluation seeds). Rates beating Adam []. SOAP significantly better at every rate True. See tests.csv for adjusted comparisons. No detected advantage does not establish equality. Sessions differ across rates.

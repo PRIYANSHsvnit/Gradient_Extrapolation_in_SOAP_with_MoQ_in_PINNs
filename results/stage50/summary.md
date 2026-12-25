@@ -1,0 +1,1 @@
+H1 supported in 4/6 cells (requires 4). H2 cross-PDE support False. Selected settings only. Nonsignificance does not demonstrate equivalence.

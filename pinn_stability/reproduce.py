@@ -73,6 +73,21 @@ def reproduce(output):
         (output / "stage44_extra_console.txt").write_text(result.stdout + result.stderr, encoding="utf-8")
         if result.returncode:
             raise RuntimeError("Stage 44 supplementary analysis failed; see stage44_extra_console.txt")
+        for stage in (49, "50a", "50b", 51):
+            with gzip.open(raw(stage) + ".gz", "rb") as inp, open(raw(stage), "wb") as out:
+                shutil.copyfileobj(inp, out)
+        for script, args in [
+            ("stage49/stage49_analysis.py", [raw(49), output / "stage49"]),
+            ("followups.py", [output]),
+            ("stage50/pooled.py", [output / "stage50"]),
+            ("archive_diagnostics.py", [output]),
+        ]:
+            log = output / (Path(script).stem + "_console.txt")
+            with log.open("w", encoding="utf-8") as stream:
+                subprocess.run([sys.executable, work / "archive" / script, *args], check=True,
+                               stdout=stream, stderr=subprocess.STDOUT,
+                               env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        print("Stages 49-51: analysis complete", flush=True)
     from .supplemental import stage41, stage42
     stage41(output)
     stage42(output)

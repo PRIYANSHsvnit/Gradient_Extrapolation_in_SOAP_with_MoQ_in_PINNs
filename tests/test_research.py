@@ -12,7 +12,15 @@ from pinn_stability.archive import ROOT, core, rows, verify
 
 class ResearchChecks(unittest.TestCase):
     def test_archive_integrity(self):
-        self.assertEqual(verify()["non_smoke_runs"], 6028)
+        self.assertEqual(verify()["non_smoke_runs"], 6451)
+
+    def test_followup_records(self):
+        for stage, count in [(49, 26), ("50a", 150), ("50b", 200), (51, 48)]:
+            data = rows(stage)
+            self.assertEqual(len(data), count)
+            self.assertEqual(len({r["key"] for r in data}), count)
+            if stage != 49:
+                self.assertTrue(all(r["status"] == "OK" and r["steps"] == 5000 for r in data))
 
     def test_failure_penalty_and_holm(self):
         self.assertEqual(penalized_error({"status": "NON_FINITE", "rel_l2": float("nan")}), 10.0)

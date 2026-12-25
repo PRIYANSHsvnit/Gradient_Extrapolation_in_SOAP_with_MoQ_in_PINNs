@@ -7,10 +7,15 @@
     43,
     44,
     45,
-    46
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
   ],
-  "matching_numerical_tables": 38,
-  "research_tests_passed": 7,
+  "matching_numerical_tables": 79,
+  "research_tests_passed": 8,
   "cpu_smoke_runs_passed": 3,
   "figures_regenerated": 10,
   "reference_data_hashes_verified": true,
@@ -27,5 +32,10 @@
     "ratio_min": 0.8854400539276139,
     "ratio_max": 1.1423371690968849,
     "note": "Nominal regression interval; shared PDEs and seeds are not independent."
-  }
+  },
+  "raw_records": 6988,
+  "non_smoke_runs": 6451,
+  "smoke_records": 537,
+  "manuscript_pdf_pages": 21,
+  "supplementary_pdf_pages": 32
 }

@@ -1,0 +1,3 @@
+comparison,median_first,median_second,n,wins,geo_ratio,p,p_holm,verdict
+P3:F1@new lr vs Adam (archived 47A),0.25057400417292386,0.23952907345607713,10,4,0.8383727714418266,0.921875,0.921875,n.s.
+P3:F1@new lr vs standard SOAP (archived 47A),0.25057400417292386,0.016663621829609412,10,0,13.563143515077158,0.001953125,0.00390625,first worse

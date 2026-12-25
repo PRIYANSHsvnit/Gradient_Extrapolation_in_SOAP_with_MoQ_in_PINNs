@@ -173,5 +173,53 @@
       "R_replay": 1
     },
     "uncompressed_sha256": "9d00a3628668296b09e5f0e6c55e846582e3560b8880f0edbad0a0ffbed2af9b"
+  },
+  {
+    "stage": 49,
+    "source": "stage49/stage49_outputs.zip/results.jsonl",
+    "rows": 26,
+    "phases": {
+      "S_smoke": 1,
+      "T_tune": 12,
+      "R_replay": 3,
+      "V_confirm": 10
+    },
+    "uncompressed_sha256": "196a085b7c00c56dfe7f3a10e3828398018b6517fc81c98ffb39d56bc2f36f6d"
+  },
+  {
+    "stage": "50a",
+    "source": "stage50/stage50a_outputs.zip/results.jsonl",
+    "rows": 150,
+    "phases": {
+      "cell0": 50,
+      "cell1": 50,
+      "cell2": 50
+    },
+    "uncompressed_sha256": "7be83effba8a7750f8844bd18786651986a47f7d53469ba83693249b01a66c49"
+  },
+  {
+    "stage": "50b",
+    "source": "stage50/stage50b_outputs.zip/results.jsonl",
+    "rows": 200,
+    "phases": {
+      "cell3": 50,
+      "cell4": 50,
+      "cell5": 50,
+      "cell6": 50
+    },
+    "uncompressed_sha256": "8a228fa9e11def443f14f07997b4088fcf755b0e737c5421a3d9d7b56c689923"
+  },
+  {
+    "stage": 51,
+    "source": "stage51/stage51_outputs.zip/results.jsonl",
+    "rows": 48,
+    "phases": {
+      "curve": 40,
+      "repeat1": 3,
+      "repeat2": 3,
+      "det1": 1,
+      "det2": 1
+    },
+    "uncompressed_sha256": "d32b0a1fff2e2681f97af6f7a9cafb0c71db5796a9d32345b1ef23d9dfa0bed0"
   }
 ]

@@ -1,0 +1,34 @@
+cohort,pde,ratio,wins,n,p_holm,verdict
+Tuned learning rates (Table 1),poisson,0.9942676909454368,5,10,1.0,n.s.
+Tuned learning rates (Table 1),burgers,0.6791344700309452,6,10,0.86328125,n.s.
+Tuned learning rates (Table 1),kovasznay,0.7525959850703839,9,10,0.0546875,n.s.
+Tuned learning rates (Table 1),allen_cahn,1.884285622897064,0,10,0.009765625,worse
+Tuned learning rates (Table 1),helmholtz,0.7747551584129255,8,10,0.0546875,n.s.
+"lr $10^{-3}$, seeds 100--109",poisson,0.5688516138978204,9,10,0.0390625,better
+"lr $10^{-3}$, seeds 100--109",burgers,0.7822180389989587,5,10,0.625,n.s.
+"lr $10^{-3}$, seeds 100--109",kovasznay,0.5363438655074922,6,10,0.16796875,n.s.
+"lr $10^{-3}$, seeds 100--109",allen_cahn,1.2149570581932154,0,10,0.009765625,worse
+"lr $10^{-3}$, seeds 100--109",helmholtz,0.8649800131475519,8,10,0.146484375,n.s.
+"lr $10^{-3}$, seeds 500--509",poisson,0.7137931017464492,8,10,0.5234375,n.s.
+"lr $10^{-3}$, seeds 500--509",burgers,0.8458535326502777,6,10,1.0,n.s.
+"lr $10^{-3}$, seeds 500--509",kovasznay,0.9144685379177844,6,10,1.0,n.s.
+"lr $10^{-3}$, seeds 500--509",allen_cahn,1.3719049825208172,0,10,0.009765625,worse
+"lr $10^{-3}$, seeds 500--509",helmholtz,0.9200016880922636,6,10,0.5234375,n.s.
+Fourier-feature network,poisson,0.6848666804687986,5,10,0.46484375,n.s.
+Fourier-feature network,burgers,0.2832546200855431,9,10,0.015625,better
+Fourier-feature network,kovasznay,1.0674511052011226,4,10,0.46484375,n.s.
+Fourier-feature network,allen_cahn,2.403498632029575,0,10,0.009765625,worse
+Fourier-feature network,helmholtz,0.6843531061487487,9,10,0.017578125,better
+Constraint weight $w_c=1$,poisson,0.6892851869231985,8,10,0.2109375,n.s.
+Constraint weight $w_c=1$,burgers,1.0024604538280155,4,10,0.845703125,n.s.
+Constraint weight $w_c=1$,kovasznay,0.6773856994182108,8,10,0.109375,n.s.
+Constraint weight $w_c=1$,allen_cahn,1.0578554945288807,0,10,0.009765625,worse
+Constraint weight $w_c=1$,helmholtz,1.1315884931321123,1,10,0.111328125,n.s.
+Constraint weight $w_c=100$,poisson,1.105166298183215,5,10,0.845703125,n.s.
+Constraint weight $w_c=100$,burgers,0.6170362105878738,7,10,0.697265625,n.s.
+Constraint weight $w_c=100$,kovasznay,0.7759541880118505,7,10,0.697265625,n.s.
+Constraint weight $w_c=100$,allen_cahn,1.2612715926871731,0,10,0.009765625,worse
+Constraint weight $w_c=100$,helmholtz,0.7638506417920509,7,10,0.1484375,n.s.
+"Reconstruction study, tuned lr",poisson,0.8269207786030938,6,10,1.0,n.s.
+"Reconstruction study, tuned lr",burgers,0.8692827767183008,6,10,1.0,n.s.
+"Reconstruction study, tuned lr",kovasznay,0.7206261491628642,9,10,0.111328125,n.s.

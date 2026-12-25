@@ -7,3 +7,5 @@ data/reference/*.mat
 .DS_Store
 Thumbs.db
 *.log
+
+.freebuff/
